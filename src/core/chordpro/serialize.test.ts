@@ -263,3 +263,25 @@ describe('serializeChordPro – round trip on generated documents', () => {
     for (const count of Object.values(seen)) expect(count).toBeGreaterThan(10)
   })
 })
+
+describe('per-song text size and colour', () => {
+  it('round-trips {x_text_scale} and {x_text_color}', () => {
+    const song = parseChordPro(
+      '{title: A}\n{x_text_scale: 1.25}\n{x_text_color: #FFD54F}\n{start_of_verse}\nText\n{end_of_verse}'
+    )
+    expect(song.textScale).toBe(1.25)
+    expect(song.textColor).toBe('#ffd54f')
+    const text = serializeChordPro(song, { includeAppMeta: false })
+    expect(text).toContain('{x_text_scale: 1.25}')
+    expect(text).toContain('{x_text_color: #ffd54f}')
+  })
+
+  it('keeps invalid values as unknown directives and omits the default size', () => {
+    const song = parseChordPro('{title: A}\n{x_text_scale: 9}\n{x_text_color: red}')
+    expect(song.textScale).toBeUndefined()
+    expect(song.textColor).toBeUndefined()
+    expect(serializeChordPro({ ...song, textScale: 1 }, { includeAppMeta: false })).not.toContain(
+      'x_text_scale: 1}'
+    )
+  })
+})

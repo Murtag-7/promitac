@@ -12,6 +12,7 @@ import type { Slide } from '@core/slides/model'
 import { findTheme } from '@core/theme/defaults'
 import type { Theme, ThemeBackground } from '@core/theme/model'
 import { cs } from '@/i18n/cs'
+import type { TextStyle } from '@core/theme/textStyle'
 
 export interface LiveItem {
   id: string
@@ -20,6 +21,8 @@ export interface LiveItem {
   subtitle?: string
   slides: Slide[]
   themeId?: string
+  /** A song's own text size / colour. */
+  textStyle?: TextStyle
   /** Referenced song/media no longer exists, or the Bible translation is still loading. */
   problem?: 'missing' | 'loading' | 'invalid'
 }
@@ -45,6 +48,9 @@ export function buildLiveItem(item: PlanItem, deps: LiveDeps): LiveItem {
         title: song.meta.title || cs.common.untitled,
         subtitle: song.meta.artist,
         themeId: song.themeId,
+        ...(song.textScale !== undefined || song.textColor
+          ? { textStyle: { scale: song.textScale, color: song.textColor } }
+          : {}),
         slides: songToSlides(song, { linesPerSlide: settings.linesPerSlide, arrangement: item.arrangement })
       }
     }
@@ -150,6 +156,7 @@ export function buildFrame(i: FrameInputs): OutputFrame {
     seq: i.seq,
     slide,
     theme,
+    ...(item?.textStyle ? { textStyle: item.textStyle } : {}),
     overlay: i.live.overlay,
     logoMediaId: i.settings.logoMediaId,
     backgroundOverride: i.backgroundOverride ?? undefined,

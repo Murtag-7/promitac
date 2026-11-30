@@ -93,6 +93,39 @@ export const cs = {
       ending: 'Z'
     }
   },
+  slideEditor: {
+    visualTab: 'Snímky',
+    codeTab: 'Kód (ChordPro)',
+    hint: 'Enter = nový řádek. Prázdný řádek rozdělí slajd na dva, Enter dvakrát na konci založí další slajd. Backspace na začátku slajdu ho spojí s předchozím. Akordy zůstávají u svých slov.',
+    textSize: 'Velikost písma',
+    smaller: 'Zmenšit písmo',
+    larger: 'Zvětšit písmo',
+    sizeValue: (percent: number) => `${percent} %`,
+    textColor: 'Barva písma',
+    themeColor: 'Podle motivu',
+    customColor: 'Vlastní barva',
+    colors: { white: 'Bílá', cream: 'Krémová', yellow: 'Žlutá', blue: 'Světle modrá' } as Record<
+      string,
+      string
+    >,
+    sectionType: 'Typ sekce',
+    removeSection: 'Smazat sekci',
+    sectionRemoved: (name: string) => `${name} smazána`,
+    addSlide: 'Přidat slajd',
+    removeSlide: 'Smazat slajd',
+    addSection: 'Přidat sekci',
+    slideLabel: (section: string, n: number) => `${section}, slajd ${n}`,
+    emptySlide: 'Napište text slajdu…',
+    splitsInto: (n: number, max: number) =>
+      `Na plátně ${n < 5 ? `${n} slajdy` : `${n} slajdů`} (nejvýš ${max} ${max === 1 ? 'řádek' : max < 5 ? 'řádky' : 'řádků'} na slajd)`,
+    chordsOnly: 'Bez textu (jen akordy)',
+    check: 'Zkontrolovat',
+    noSections: 'Píseň zatím nemá žádný text. Přidejte sekci.',
+    edit: 'Upravit píseň',
+    editTitle: (title: string) => `Upravit: ${title}`,
+    editHint: 'Změny se hned ukládají do knihovny i na plátno.',
+    done: 'Hotovo'
+  },
   songs: {
     changedElsewhere: 'Tuto píseň mezitím upravil jiný počítač. Vaše rozepsané úpravy mají přednost.',
     moreTags: (n: number) => `+ ${n} ${n >= 5 ? 'dalších' : 'další'}`,
@@ -139,7 +172,24 @@ export const cs = {
     newSongTemplate: '{title: Nová píseň}\n\n{start_of_verse: V1}\n\n{end_of_verse}\n',
     parseHint: 'Akordy pište do hranatých závorek: [G]Text, sekce {start_of_verse: V1} … {end_of_verse}.',
     noSlides: 'Píseň zatím nemá žádný text k promítání.',
-    chordsNote: 'Akordy se ukládají, ale na plátno se nikdy nepromítají.'
+    chordsNote: 'Akordy se ukládají, ale na plátno se nikdy nepromítají.',
+    duplicates: {
+      open: 'Najít duplicity',
+      title: 'Duplicitní a podobné písně',
+      description:
+        'Písně se stejným názvem nebo s hodně podobným textem. Nahoře ve skupině je vždy nejúplnější verze.',
+      none: 'Žádné duplicity',
+      noneText: 'V knihovně nejsou písně se stejným názvem ani s velmi podobným textem.',
+      groups: (n: number) =>
+        n === 1 ? 'Našli jsme 1 skupinu' : n < 5 ? `Našli jsme ${n} skupiny` : `Našli jsme ${n} skupin`,
+      sameTitle: 'Stejný název',
+      sameText: 'Stejný text',
+      similarText: (percent: number) => `Podobný text (${percent} %)`,
+      lines: (n: number) => (n === 1 ? '1 řádek' : n < 5 ? `${n} řádky` : `${n} řádků`),
+      openSong: 'Otevřít',
+      confirmDelete: 'Opravdu smazat',
+      deleted: (t: string) => `„${t}“ smazáno`
+    }
   },
   live: {
     title: 'Živě',

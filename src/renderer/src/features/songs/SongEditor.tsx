@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { Field, Input } from '@/components/ui/input'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu'
+import { Segmented } from '@/components/ui/segmented'
 import { Select } from '@/components/ui/select'
 import { cs } from '@/i18n/cs'
 import { downloadText } from '@/lib/download'
@@ -26,6 +27,8 @@ import { useThemes } from '@/store/themes'
 import { useUi } from '@/store/ui'
 import { ArrangementEditor } from './ArrangementEditor'
 import { ChordProEditor } from './ChordProEditor'
+import { SlideEditor } from './SlideEditor'
+import { useEditorMode, type EditorMode } from './editorMode'
 
 function safeParse(text: string, id: string, updatedAt: string): Song | null {
   try {
@@ -74,6 +77,7 @@ export function SongEditor({ songId }: { songId: string }) {
   const [saving, setSaving] = useState(false)
   const [previewIndex, setPreviewIndex] = useState(0)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [mode, setMode] = useEditorMode()
 
   const song = useMemo(
     () => safeParse(text, songId, storedSong?.updatedAt ?? ''),
@@ -212,16 +216,40 @@ export function SongEditor({ songId }: { songId: string }) {
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.15fr)_minmax(320px,1fr)]">
         <section className="flex min-h-0 flex-col border-r border-line" aria-label={cs.songs.editorTab}>
-          <div className="min-h-0 flex-1">
-            <ChordProEditor
-              value={text}
-              onChange={setText}
-              onSave={() => void save(text)}
-              ariaLabel={cs.songs.editorTab}
-              placeholderText={cs.songs.parseHint}
+          <div className="flex items-center border-b border-line px-4 py-2">
+            <Segmented<EditorMode>
+              aria-label={cs.songs.editorTab}
+              value={mode}
+              onChange={setMode}
+              className="[&>button]:h-8 [&>button]:px-3"
+              options={[
+                { value: 'slides', label: cs.slideEditor.visualTab },
+                { value: 'code', label: cs.slideEditor.codeTab }
+              ]}
             />
           </div>
-          <p className="border-t border-line px-4 py-2 text-meta text-ink-3">{cs.songs.parseHint}</p>
+          {mode === 'slides' && song ? (
+            <SlideEditor
+              song={song}
+              linesPerSlide={settings.linesPerSlide}
+              theme={theme}
+              onChange={(next) => setText(serializeChordPro(next))}
+              className="flex-1"
+            />
+          ) : (
+            <>
+              <div className="min-h-0 flex-1">
+                <ChordProEditor
+                  value={text}
+                  onChange={setText}
+                  onSave={() => void save(text)}
+                  ariaLabel={cs.songs.editorTab}
+                  placeholderText={cs.songs.parseHint}
+                />
+              </div>
+              <p className="border-t border-line px-4 py-2 text-meta text-ink-3">{cs.songs.parseHint}</p>
+            </>
+          )}
         </section>
 
         <section className="flex min-h-0 flex-col overflow-y-auto" aria-label={cs.songs.previewTab}>
@@ -235,6 +263,9 @@ export function SongEditor({ songId }: { songId: string }) {
                   seq: 0,
                   slide: previewSlide,
                   theme,
+                  ...(song?.textScale !== undefined || song?.textColor
+                    ? { textStyle: { scale: song.textScale, color: song.textColor } }
+                    : {}),
                   overlay: 'none',
                   alert: null,
                   timer: null,

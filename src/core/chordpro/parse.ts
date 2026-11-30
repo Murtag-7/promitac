@@ -1,6 +1,8 @@
 import { expandTabs, normalizeInputText } from '../util/text'
 import {
   emptySong,
+  TEXT_SCALE_MAX,
+  TEXT_SCALE_MIN,
   type SectionType,
   type Segment,
   type Song,
@@ -252,6 +254,17 @@ class ChordProParser {
         return
       case 'x_theme':
         if (value && this.once(name)) song.themeId = value
+        return
+      case 'x_text_scale': {
+        const n = Number(value.replace(',', '.'))
+        if (!Number.isFinite(n) || n < TEXT_SCALE_MIN || n > TEXT_SCALE_MAX)
+          this.singleExtras.push([name, value])
+        else if (this.once(name)) song.textScale = n
+        return
+      }
+      case 'x_text_color':
+        if (!/^#[0-9a-f]{6}$/i.test(value)) this.singleExtras.push([name, value])
+        else if (this.once(name)) song.textColor = value.toLowerCase()
         return
       case 'x_lines_per_slide': {
         const n = parsePositiveInt(value)

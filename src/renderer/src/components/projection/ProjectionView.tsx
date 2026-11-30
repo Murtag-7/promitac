@@ -4,6 +4,7 @@ import type { Slide, SlideVerse } from '@core/slides/model'
 import { fitFontSize } from '@core/slides/fit'
 import { czechNoBreaks } from '@core/util/text'
 import { CANVAS, FONTS, type Theme, type ThemeBackground } from '@core/theme/model'
+import { applyTextStyle } from '@core/theme/textStyle'
 import { cn } from '@/lib/cn'
 import './fonts.css'
 
@@ -71,7 +72,8 @@ export function ProjectionView({
 }
 
 function Stage({ frame, mode }: { frame: OutputFrame; mode: ProjectionMode }) {
-  const { theme, overlay, slide } = frame
+  const { overlay, slide } = frame
+  const theme = useMemo(() => applyTextStyle(frame.theme, frame.textStyle), [frame.theme, frame.textStyle])
   const fade = theme.transition.kind === 'fade' ? theme.transition.durationMs : 0
   const showContent = overlay === 'none' && !frame.timer
   const isMediaSlide = slide?.kind === 'media'

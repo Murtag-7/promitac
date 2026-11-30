@@ -56,6 +56,9 @@ export function serializeChordPro(song: Song, opts: SerializeOptions = {}): stri
   if (song.linesPerSlide !== undefined)
     header.push(directive('x_lines_per_slide', String(song.linesPerSlide)))
   if (song.themeId) header.push(directive('x_theme', song.themeId))
+  if (song.textScale !== undefined && song.textScale !== 1)
+    header.push(directive('x_text_scale', String(Math.round(song.textScale * 100) / 100)))
+  if (song.textColor) header.push(directive('x_text_color', song.textColor))
 
   const blocks: string[][] = []
   for (const [name, value] of meta.extra) {

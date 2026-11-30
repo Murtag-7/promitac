@@ -58,9 +58,17 @@ export interface Song {
   /** Per-song override of the global lines-per-slide setting. */
   linesPerSlide?: number
   themeId?: string
+  /** Per-song text size relative to the theme (1 = as the theme says), `{x_text_scale}`. */
+  textScale?: number
+  /** Per-song text colour (#rrggbb) instead of the theme's, `{x_text_color}`. */
+  textColor?: string
   /** ISO timestamp of the last local edit (used for sync, last-write-wins). */
   updatedAt: string
 }
+
+/** Limits of the per-song text size (`Song.textScale`). */
+export const TEXT_SCALE_MIN = 0.5
+export const TEXT_SCALE_MAX = 2
 
 /** A song as stored on disk / transferred over IPC: the ChordPro text plus identity. */
 export interface SongFile {

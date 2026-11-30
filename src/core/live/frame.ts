@@ -1,5 +1,6 @@
 import type { Slide } from '../slides/model'
 import type { Theme, ThemeBackground } from '../theme/model'
+import type { TextStyle } from '../theme/textStyle'
 
 export type Overlay = 'none' | 'black' | 'clear' | 'logo'
 
@@ -16,6 +17,8 @@ export interface OutputFrame {
   timer: { endsAt: number; label: string } | null
   /** Test pattern for output identification. */
   identify?: { label: string } | null
+  /** The live song's own text size / colour, applied on top of the theme. */
+  textStyle?: TextStyle
   /** URLs of every media item the frame references (slide, backgrounds, logo). */
   media: Record<string, { url: string; kind: 'image' | 'video' }>
 }
