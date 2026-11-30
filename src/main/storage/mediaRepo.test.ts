@@ -136,6 +136,91 @@ describe('MediaRepo', () => {
   })
 })
 
+const PDF = new TextEncoder().encode('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n')
+
+describe('MediaRepo presentations', () => {
+  it('stores imported PDFs as presentations; PowerPoint files and fake PDFs are skipped', async () => {
+    const { repo, dir, write } = setup()
+    const added = await repo.importPaths([
+      write('Ohlášky.PDF', PDF),
+      write('Kázání.pptx', 'PK zip'),
+      write('fake.pdf', 'not a pdf at all')
+    ])
+    expect(added).toHaveLength(1)
+    expect(added[0]).toMatchObject({ name: 'Ohlášky', kind: 'presentation', mime: 'application/pdf' })
+    expect(added[0]!.fileName).toBe(`${added[0]!.id}.pdf`)
+    expect(added[0]!.pageCount).toBeUndefined()
+    expect(readdirSync(dir)).toEqual([added[0]!.fileName])
+
+    const buffers = await repo.importBuffers([
+      { name: 'a.pdf', data: PDF.slice().buffer },
+      { name: 'b.key', data: new Uint8Array([1]) },
+      { name: 'c.pdf', data: new Uint8Array([1, 2, 3]) }
+    ])
+    expect(buffers.map((m) => [m.name, m.kind])).toEqual([['a', 'presentation']])
+  })
+
+  it('importPdf stores a converted PDF under the original name as <id>.pdf', async () => {
+    const { repo, dir, write } = setup()
+    const pdf = write('converted-tmp.pdf', PDF)
+    const item = await repo.importPdf(pdf, 'C:\\Users\\Eva\\Ohlášky 1. 12.pptx')
+    expect(item).toMatchObject({
+      name: 'Ohlášky 1. 12',
+      kind: 'presentation',
+      mime: 'application/pdf',
+      size: PDF.byteLength,
+      localOnly: false
+    })
+    expect(item.fileName).toBe(`${item.id}.pdf`)
+    expect(readFileSync(join(dir, item.fileName))).toEqual(Buffer.from(PDF))
+    expect(await repo.list()).toEqual([item])
+  })
+
+  it('importPdf refuses a file that is not a PDF', async () => {
+    const { repo, dir, write } = setup()
+    const err = await repo.importPdf(write('out.pdf', 'oops'), 'Kázání.pptx').catch((e: unknown) => e)
+    expect((err as Error).message).toBe('presentation/invalid: Kázání.pptx')
+    expect(existsSync(dir) ? readdirSync(dir) : []).toEqual([])
+    expect(await repo.list()).toEqual([])
+  })
+
+  it('keeps a valid page count of presentations only', async () => {
+    const { repo, write, dir, indexFile, tombstones } = setup()
+    const [pres] = await repo.importPaths([write('a.pdf', PDF)])
+    const [img] = await repo.importPaths([write('b.png', PNG)])
+    await repo.update({ ...pres!, pageCount: 12 })
+    await repo.update({ ...img!, pageCount: 3 })
+    let list = await new MediaRepo(dir, indexFile, tombstones).list()
+    expect(list.find((m) => m.id === pres!.id)!.pageCount).toBe(12)
+    expect(list.find((m) => m.id === img!.id)!.pageCount).toBeUndefined()
+    await repo.update({ ...pres!, pageCount: -1 })
+    list = await repo.list()
+    expect(list.find((m) => m.id === pres!.id)!.pageCount).toBe(12)
+  })
+
+  it('accepts presentations from the shared library and rejects broken page counts', async () => {
+    const { repo, indexFile, dir, tombstones } = setup()
+    const base = {
+      name: 'Ohlášky',
+      kind: 'presentation' as const,
+      mime: 'application/pdf',
+      size: PDF.byteLength,
+      localOnly: false,
+      updatedAt: '2026-11-01T00:00:00.000Z'
+    }
+    await repo.put({ ...base, id: 'p1', fileName: 'p1.pdf', pageCount: 4 })
+    writeFileSync(
+      indexFile,
+      JSON.stringify([
+        ...JSON.parse(readFileSync(indexFile, 'utf8')),
+        { ...base, id: 'p2', fileName: 'p2.pdf', pageCount: 'x' }
+      ])
+    )
+    const fresh = new MediaRepo(dir, indexFile, tombstones)
+    expect((await fresh.all()).map((m) => [m.id, m.pageCount])).toEqual([['p1', 4]])
+  })
+})
+
 describe('MediaRepo sync helpers', () => {
   it('put() stores a remote entry, the file can be written later and is then listed', async () => {
     const { mkdtempSync } = await import('node:fs')
