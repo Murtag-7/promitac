@@ -161,3 +161,16 @@ test('keyboard shortcuts do not fire while typing in the live editor', async ({ 
   await page.keyboard.type('b')
   await expect(livePreview(page)).toHaveAttribute('data-overlay', 'none')
 })
+
+test('a song that is not in the plan is found and added right from Živě', async ({ page }) => {
+  await page.getByRole('button', { name: 'Přidat píseň mimo plán' }).click()
+  await page.getByRole('textbox', { name: 'Vyberte píseň' }).fill('amazing grace')
+  await page.keyboard.press('Enter')
+  const cue = page.getByRole('list', { name: 'Nedělní bohoslužba' })
+  await expect(cue.getByRole('button', { name: /^\d+ Amazing Grace/ })).toHaveAttribute(
+    'aria-current',
+    'true'
+  )
+  await page.locator('[data-slide-index="0"]').click()
+  await expect(page.getByTestId('live-pill')).toContainText('Amazing Grace')
+})

@@ -280,6 +280,7 @@ export const cs = {
     setLogo: 'Nastavit logo',
     planPicker: 'Plán pro promítání',
     editPlan: 'Upravit plán',
+    addSong: 'Přidat píseň mimo plán',
     sectionsJump: 'Skok na sekci',
     goLive: 'Promítnout první slajd',
     upcoming: 'Nadcházející',

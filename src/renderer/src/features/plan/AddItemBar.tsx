@@ -37,7 +37,20 @@ export function AddItemBar({ onAdd }: { onAdd: (item: NewItem) => void }) {
   )
 }
 
-function SongPicker({ onPick }: { onPick: (songId: string) => void }) {
+/** Searchable song list in a popover; also used in Živě for songs that are not in the plan. */
+export function SongPicker({
+  onPick,
+  label = cs.plan.addSong,
+  side,
+  triggerClassName,
+  variant
+}: {
+  onPick: (songId: string) => void
+  label?: string
+  side?: 'top' | 'bottom' | 'right'
+  triggerClassName?: string
+  variant?: 'secondary' | 'ghost'
+}) {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const songs = useLibrary((s) => s.songs)
@@ -55,12 +68,12 @@ function SongPicker({ onPick }: { onPick: (songId: string) => void }) {
       }}
     >
       <PopoverTrigger asChild>
-        <Button>
+        <Button variant={variant} size={variant === 'ghost' ? 'sm' : undefined} className={triggerClassName}>
           <Music4 aria-hidden />
-          {cs.plan.addSong}
+          {label}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[360px] p-2">
+      <PopoverContent className="w-[360px] p-2" side={side}>
         <div className="relative mb-2">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3"

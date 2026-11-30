@@ -117,6 +117,15 @@ export async function addToLivePlan(item: NewPlanItem): Promise<PlanItem | null>
   return usePlans.getState().addItem(planId, item)
 }
 
+/** Put an item right after what is live now (or at the end) and select it, without going live. */
+export async function insertAfterLive(item: NewPlanItem): Promise<void> {
+  const planId = await ensureLivePlan()
+  const plan = usePlans.getState().plans[planId]
+  const liveIdx = plan ? plan.items.findIndex((i) => i.id === useLive.getState().live.itemId) : -1
+  const added = await usePlans.getState().addItem(planId, item, liveIdx >= 0 ? liveIdx + 1 : undefined)
+  if (added) useLive.getState().select(added.id)
+}
+
 /**
  * "Promítnout hned": insert the item right after what is live now and put its first slide on
  * screen, so the plan keeps a record of what was actually projected.
