@@ -18,3 +18,6 @@ src/renderer/public/ocr/
 scripts/.shot.tmp.mjs
 src/renderer/public/pdfjs/
 src/renderer/out/
+
+# Temporary worktrees of helper agents
+.claude/worktrees/
