@@ -266,7 +266,9 @@ function QuickControls() {
 function BackgroundPicker() {
   const override = useLive((s) => s.backgroundOverride)
   const setOverride = useLive((s) => s.setBackgroundOverride)
-  const media = useMedia((s) => s.items)
+  // Presentations are projected page by page, never as a background.
+  const allMedia = useMedia((s) => s.items)
+  const media = allMedia.filter((m) => m.kind !== 'presentation')
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -304,7 +306,10 @@ function BackgroundPicker() {
                 key={m.id}
                 type="button"
                 title={m.name}
-                onClick={() => setOverride({ kind: m.kind, mediaId: m.id, fallbackColor: '#000000' })}
+                onClick={() =>
+                  m.kind !== 'presentation' &&
+                  setOverride({ kind: m.kind, mediaId: m.id, fallbackColor: '#000000' })
+                }
                 className={cn(
                   'press relative aspect-video overflow-hidden rounded-control bg-black ring-1 ring-inset ring-line',
                   active && 'ring-2 ring-light'

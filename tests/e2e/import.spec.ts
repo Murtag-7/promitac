@@ -44,6 +44,7 @@ test('pasted text with chords becomes a song card and goes to the library', asyn
   await card.getByRole('button', { name: 'Přidat do knihovny' }).click()
   await expect(card).toContainText('Přidáno do knihovny')
   await card.getByRole('button', { name: 'Otevřít píseň' }).click()
+  await page.getByRole('radio', { name: 'Kód (ChordPro)' }).click()
   await expect(page.getByTestId('chordpro-editor')).toContainText('Když [G]slunce zap[D]adá za les,')
   await expect(page.getByTestId('chordpro-editor')).toContainText('{arrangement: V1 C V2 C}')
 })
@@ -70,6 +71,11 @@ test('a photo of a songbook page is read offline with OCR', async ({ page }) => 
   await expect(card).toContainText('s akordy')
   await card.getByRole('button', { name: 'Upravit' }).click()
   const review = page.getByRole('dialog', { name: 'Píseň poutníka' })
+  // edited like a presentation: one text box per slide
+  await expect(review.getByRole('textbox', { name: 'Sloka 1, slajd 1' })).toHaveValue(
+    /Jdu po kamenité stezce do hor/
+  )
+  await review.getByRole('radio', { name: 'Kód (ChordPro)' }).click()
   await expect(review.getByTestId('chordpro-editor')).toContainText('Jdu po [G]kamenité stezce [C]do hor')
 })
 

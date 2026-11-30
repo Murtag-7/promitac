@@ -10,6 +10,7 @@ import { cs } from '@/i18n/cs'
 import { useBible } from '@/store/bible'
 import { songIndex, useLibrary } from '@/store/library'
 import { mediaUrl, useMedia } from '@/store/media'
+import { PresentationThumb } from '@/features/media/presentation/PresentationPage'
 import { useSettings } from '@/store/settings'
 
 type NewItem = PlanItem extends infer T ? (T extends unknown ? Omit<T, 'id'> : never) : never
@@ -37,7 +38,20 @@ export function AddItemBar({ onAdd }: { onAdd: (item: NewItem) => void }) {
   )
 }
 
-function SongPicker({ onPick }: { onPick: (songId: string) => void }) {
+/** Searchable song list in a popover; also used in Živě for songs that are not in the plan. */
+export function SongPicker({
+  onPick,
+  label = cs.plan.addSong,
+  side,
+  triggerClassName,
+  variant
+}: {
+  onPick: (songId: string) => void
+  label?: string
+  side?: 'top' | 'bottom' | 'right'
+  triggerClassName?: string
+  variant?: 'secondary' | 'ghost'
+}) {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const songs = useLibrary((s) => s.songs)
@@ -55,12 +69,12 @@ function SongPicker({ onPick }: { onPick: (songId: string) => void }) {
       }}
     >
       <PopoverTrigger asChild>
-        <Button>
+        <Button variant={variant} size={variant === 'ghost' ? 'sm' : undefined} className={triggerClassName}>
           <Music4 aria-hidden />
-          {cs.plan.addSong}
+          {label}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[360px] p-2">
+      <PopoverContent className="w-[360px] p-2" side={side}>
         <div className="relative mb-2">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3"
@@ -200,7 +214,9 @@ function MediaPicker({ onPick }: { onPick: (mediaId: string) => void }) {
                 }}
                 className="press aspect-video overflow-hidden rounded-control bg-black ring-1 ring-inset ring-line hover:ring-light"
               >
-                {m.kind === 'image' ? (
+                {m.kind === 'presentation' ? (
+                  <PresentationThumb url={mediaUrl(m)} page={1} />
+                ) : m.kind === 'image' ? (
                   <img src={mediaUrl(m)} alt={m.name} className="h-full w-full object-cover" />
                 ) : (
                   <video src={mediaUrl(m)} muted preload="metadata" className="h-full w-full object-cover" />

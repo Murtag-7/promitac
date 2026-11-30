@@ -4,7 +4,9 @@ import type { Slide, SlideVerse } from '@core/slides/model'
 import { fitFontSize } from '@core/slides/fit'
 import { czechNoBreaks } from '@core/util/text'
 import { CANVAS, FONTS, type Theme, type ThemeBackground } from '@core/theme/model'
+import { applyTextStyle } from '@core/theme/textStyle'
 import { cn } from '@/lib/cn'
+import { PresentationPage } from '@/features/media/presentation/PresentationPage'
 import './fonts.css'
 
 export type ProjectionMode = 'output' | 'preview'
@@ -71,7 +73,8 @@ export function ProjectionView({
 }
 
 function Stage({ frame, mode }: { frame: OutputFrame; mode: ProjectionMode }) {
-  const { theme, overlay, slide } = frame
+  const { overlay, slide } = frame
+  const theme = useMemo(() => applyTextStyle(frame.theme, frame.textStyle), [frame.theme, frame.textStyle])
   const fade = theme.transition.kind === 'fade' ? theme.transition.durationMs : 0
   const showContent = overlay === 'none' && !frame.timer
   const isMediaSlide = slide?.kind === 'media'
@@ -142,8 +145,10 @@ function Crossfade({
         return prev.map((l, i) => (i === prev.length - 1 ? { ...l, node: latest.current.children } : l))
       }
       if (duration <= 0) return [{ key: itemKey, node: latest.current.children, visible: true }]
+      // Back to a slide that is still fading out (quick next/previous): replace its old layer –
+      // two layers with one React key would leave stale DOM on the screen.
       return [
-        ...prev.map((l) => ({ ...l, visible: false })),
+        ...prev.filter((l) => l.key !== itemKey).map((l) => ({ ...l, visible: false })),
         { key: itemKey, node: latest.current.children, visible: false }
       ]
     })
@@ -239,7 +244,9 @@ function BackgroundLayer({
   const m = frame.media[bg.mediaId]
   return (
     <div className="absolute inset-0" style={{ background: bg.fallbackColor }}>
-      {m ? <MediaElement url={m.url} kind={m.kind} fit="cover" mode={mode} loop withSound={false} /> : null}
+      {m && m.kind !== 'presentation' ? (
+        <MediaElement url={m.url} kind={m.kind} fit="cover" mode={mode} loop withSound={false} />
+      ) : null}
       {theme.dim > 0 ? <div className="absolute inset-0 bg-black" style={{ opacity: theme.dim }} /> : null}
     </div>
   )
@@ -247,7 +254,7 @@ function BackgroundLayer({
 
 function LogoLayer({ frame, mode }: { frame: OutputFrame; mode: ProjectionMode }) {
   const m = frame.logoMediaId ? frame.media[frame.logoMediaId] : undefined
-  if (!m) return null
+  if (!m || m.kind === 'presentation') return null
   return (
     <div className="absolute inset-0 grid place-items-center">
       <div style={{ width: '56%', height: '56%' }}>
@@ -302,7 +309,9 @@ function SlideContent({
     const m = slide.mediaId ? frame.media[slide.mediaId] : undefined
     return (
       <div className="absolute inset-0 bg-black">
-        {m ? (
+        {m?.kind === 'presentation' ? (
+          <PresentationPage url={m.url} page={slide.page ?? 1} />
+        ) : m ? (
           <MediaElement url={m.url} kind={m.kind} fit="contain" mode={mode} loop={false} withSound />
         ) : null}
       </div>

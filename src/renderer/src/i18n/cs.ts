@@ -93,6 +93,39 @@ export const cs = {
       ending: 'Z'
     }
   },
+  slideEditor: {
+    visualTab: 'Snímky',
+    codeTab: 'Kód (ChordPro)',
+    hint: 'Enter = nový řádek. Prázdný řádek rozdělí slajd na dva, Enter dvakrát na konci založí další slajd. Backspace na začátku slajdu ho spojí s předchozím. Akordy zůstávají u svých slov.',
+    textSize: 'Velikost písma',
+    smaller: 'Zmenšit písmo',
+    larger: 'Zvětšit písmo',
+    sizeValue: (percent: number) => `${percent} %`,
+    textColor: 'Barva písma',
+    themeColor: 'Podle motivu',
+    customColor: 'Vlastní barva',
+    colors: { white: 'Bílá', cream: 'Krémová', yellow: 'Žlutá', blue: 'Světle modrá' } as Record<
+      string,
+      string
+    >,
+    sectionType: 'Typ sekce',
+    removeSection: 'Smazat sekci',
+    sectionRemoved: (name: string) => `${name} smazána`,
+    addSlide: 'Přidat slajd',
+    removeSlide: 'Smazat slajd',
+    addSection: 'Přidat sekci',
+    slideLabel: (section: string, n: number) => `${section}, slajd ${n}`,
+    emptySlide: 'Napište text slajdu…',
+    splitsInto: (n: number, max: number) =>
+      `Na plátně ${n < 5 ? `${n} slajdy` : `${n} slajdů`} (nejvýš ${max} ${max === 1 ? 'řádek' : max < 5 ? 'řádky' : 'řádků'} na slajd)`,
+    chordsOnly: 'Bez textu (jen akordy)',
+    check: 'Zkontrolovat',
+    noSections: 'Píseň zatím nemá žádný text. Přidejte sekci.',
+    edit: 'Upravit píseň',
+    editTitle: (title: string) => `Upravit: ${title}`,
+    editHint: 'Změny se hned ukládají do knihovny i na plátno.',
+    done: 'Hotovo'
+  },
   songs: {
     changedElsewhere: 'Tuto píseň mezitím upravil jiný počítač. Vaše rozepsané úpravy mají přednost.',
     moreTags: (n: number) => `+ ${n} ${n >= 5 ? 'dalších' : 'další'}`,
@@ -139,7 +172,24 @@ export const cs = {
     newSongTemplate: '{title: Nová píseň}\n\n{start_of_verse: V1}\n\n{end_of_verse}\n',
     parseHint: 'Akordy pište do hranatých závorek: [G]Text, sekce {start_of_verse: V1} … {end_of_verse}.',
     noSlides: 'Píseň zatím nemá žádný text k promítání.',
-    chordsNote: 'Akordy se ukládají, ale na plátno se nikdy nepromítají.'
+    chordsNote: 'Akordy se ukládají, ale na plátno se nikdy nepromítají.',
+    duplicates: {
+      open: 'Najít duplicity',
+      title: 'Duplicitní a podobné písně',
+      description:
+        'Písně se stejným názvem nebo s hodně podobným textem. Nahoře ve skupině je vždy nejúplnější verze.',
+      none: 'Žádné duplicity',
+      noneText: 'V knihovně nejsou písně se stejným názvem ani s velmi podobným textem.',
+      groups: (n: number) =>
+        n === 1 ? 'Našli jsme 1 skupinu' : n < 5 ? `Našli jsme ${n} skupiny` : `Našli jsme ${n} skupin`,
+      sameTitle: 'Stejný název',
+      sameText: 'Stejný text',
+      similarText: (percent: number) => `Podobný text (${percent} %)`,
+      lines: (n: number) => (n === 1 ? '1 řádek' : n >= 2 && n < 5 ? `${n} řádky` : `${n} řádků`),
+      openSong: 'Otevřít',
+      confirmDelete: 'Opravdu smazat',
+      deleted: (t: string) => `„${t}“ smazáno`
+    }
   },
   live: {
     title: 'Živě',
@@ -230,6 +280,7 @@ export const cs = {
     setLogo: 'Nastavit logo',
     planPicker: 'Plán pro promítání',
     editPlan: 'Upravit plán',
+    addSong: 'Přidat píseň mimo plán',
     sectionsJump: 'Skok na sekci',
     goLive: 'Promítnout první slajd',
     upcoming: 'Nadcházející',
@@ -347,15 +398,17 @@ export const cs = {
   media: {
     title: 'Média',
     import: 'Přidat média',
-    dropHint: 'Přetáhněte sem obrázky (JPG, PNG, WebP) nebo videa (MP4, WebM, MOV).',
+    dropHint:
+      'Přetáhněte sem obrázky (JPG, PNG, WebP), videa (MP4, WebM, MOV) nebo prezentace (PowerPoint, Keynote, PDF).',
     empty: 'Zatím žádná média',
-    emptyHint: 'Obrázky a videa můžete použít jako slajd, pozadí motivu nebo logo sboru.',
+    emptyHint:
+      'Obrázky a videa můžete použít jako slajd, pozadí motivu nebo logo sboru. Prezentace se promítají stránku po stránce.',
     useAsLogo: 'Použít jako logo sboru',
     isLogo: 'Logo sboru',
     useAsBackground: 'Použít jako pozadí na plátně',
     localOnly: 'Jen na tomto počítači',
     localOnlyHint: 'Soubor se nesynchronizuje do sdílené knihovny (velké soubory nad 50 MB vždy).',
-    unsupported: (n: string) => `Soubor ${n} není podporovaný obrázek ani video.`,
+    unsupported: (n: string) => `Soubor ${n} není podporovaný obrázek, video ani prezentace.`,
     image: 'Obrázek',
     video: 'Video',
     deleteTitle: 'Smazat médium?',
@@ -368,7 +421,7 @@ export const cs = {
     imported: (n: number) =>
       n === 1 ? 'Přidáno 1 médium' : n >= 2 && n <= 4 ? `Přidána ${n} média` : `Přidáno ${n} médií`,
     importFailed: 'Soubory se nepodařilo přidat.',
-    unsupportedMany: (n: number) => `${n} soubory nejsou podporované obrázky ani videa.`,
+    unsupportedMany: (n: number) => `${n} soubory nejsou podporované obrázky, videa ani prezentace.`,
     actionsFor: (n: string) => `Možnosti: ${n}`,
     addedToPlan: (n: string) => `„${n}“ je v plánu`,
     showInLive: 'Přejít na Živě',
@@ -385,7 +438,27 @@ export const cs = {
     name: 'Název',
     deleteLogoNote: 'Je nastavené jako logo sboru – logo se zruší.',
     deleted: (n: string) => `„${n}“ smazáno`,
-    brokenFile: 'Soubor nelze zobrazit'
+    brokenFile: 'Soubor nelze zobrazit',
+    presentation: {
+      label: 'Prezentace',
+      pages: (n: number) => `${n} ${n === 1 ? 'strana' : n >= 2 && n <= 4 ? 'strany' : 'stran'}`,
+      page: (n: number) => `Strana ${n}`,
+      converting: 'Převádím prezentaci…',
+      convertingNamed: (n: string) => `Převádím prezentaci „${n}“…`,
+      convertingHint: 'Může to chvíli trvat, u velké prezentace i minutu.',
+      adding: 'Přidávám prezentaci…',
+      addingNamed: (n: string) => `Přidávám prezentaci „${n}“…`,
+      ready: (n: string) => `Prezentace „${n}“ je připravená`,
+      noConverter: (n: string) => `Prezentaci „${n}“ tady nejde převést`,
+      noConverterHint:
+        'Převod potřebuje PowerPoint, Keynote nebo LibreOffice. Uložte prezentaci jako PDF a přetáhněte sem to PDF: v PowerPointu Soubor → Uložit jako → PDF, v Google Prezentacích Soubor → Stáhnout → Dokument PDF.',
+      failed: (n: string) => `Prezentaci „${n}“ se nepodařilo převést`,
+      timeout: (n: string) => `Převod prezentace „${n}“ trval příliš dlouho`,
+      saveAsPdfHint:
+        'Uložte ji jako PDF a přetáhněte sem to PDF: v PowerPointu Soubor → Uložit jako → PDF, v Keynote Soubor → Exportovat do → PDF, v Google Prezentacích Soubor → Stáhnout → Dokument PDF.',
+      invalid: (n: string) => `Soubor „${n}“ není platné PDF`,
+      invalidHint: 'Zkuste ho znovu uložit nebo stáhnout jako PDF.'
+    }
   },
   settings: {
     title: 'Nastavení',

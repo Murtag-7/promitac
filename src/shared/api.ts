@@ -108,6 +108,11 @@ export interface PromitacApi {
     importPaths(paths: string[]): Promise<MediaItem[]>
     /** Import browser File objects (mock / fallback). */
     importFiles(files: File[]): Promise<MediaItem[]>
+    /**
+     * Import one presentation (PDF as it is; .pptx/.ppt/.odp/.key converted to PDF first).
+     * Rejects with a message containing `presentation/<code>` (see @core/media/presentation).
+     */
+    importPresentation(file: File): Promise<MediaItem>
     update(item: MediaItem): Promise<void>
     remove(id: string): Promise<void>
     /** URL usable in <img>/<video> in both control and output windows. */

@@ -57,16 +57,39 @@ describe('SongIndex', () => {
     expect(ids(index, 'chvaly')).toEqual(['zehnej'])
   })
 
-  it('matches prefixes', () => {
+  it('lets the last word be unfinished while typing', () => {
     expect(ids(index, 'hosp')).toEqual(['hospodine'])
+    expect(ids(index, 'vedes me k vod')).toEqual(['hospodine'])
+    // …but only the last one: earlier words must be whole.
+    expect(ids(index, 'ved me')).toEqual([])
   })
 
-  it('tolerates typos in longer words', () => {
-    expect(ids(index, 'halelja')).toEqual(['haleluja'])
-  })
-
-  it('requires all terms to match', () => {
+  it('does not match typos or similar wording – only the exact phrase', () => {
+    expect(ids(index, 'halelja')).toEqual([])
     expect(ids(index, 'haleluja newton')).toEqual([])
+    const idx = new SongIndex()
+    idx.setAll([
+      song('pan', '{title: Ježíš je můj pán}\n{start_of_verse}\nTy jsi můj Pán\n{end_of_verse}'),
+      song('pane', '{title: Jiná}\n{start_of_verse}\nJežíši, můj Pane, slyš\n{end_of_verse}')
+    ])
+    expect(ids(idx, 'Ježíši, můj pane')).toEqual(['pane'])
+    expect(ids(idx, 'Ježíš je můj pán')).toEqual(['pan'])
+    expect(ids(idx, 'je můj')).toEqual(['pan'])
+    // Words in a different order or with other words in between do not count.
+    expect(ids(idx, 'můj Ježíš')).toEqual([])
+    expect(ids(idx, 'Ježíš můj pán')).toEqual([])
+  })
+
+  it('matches across lines, ignoring case, diacritics and punctuation', () => {
+    const idx = new SongIndex()
+    idx.setAll([song('a', '{title: X}\n{start_of_verse}\nSlunce vychází,\nnad krajem!\n{end_of_verse}')])
+    expect(ids(idx, 'vychazi nad krajem')).toEqual(['a'])
+    expect(ids(idx, 'VYCHÁZÍ, NAD')).toEqual(['a'])
+  })
+
+  it('needs the phrase to start at the beginning of a word', () => {
+    expect(ids(index, 'aleluja')).toEqual([])
+    expect(ids(index, 'udoli')).toEqual(['haleluja'])
   })
 
   it('ranks title matches above lyric matches', () => {
@@ -76,6 +99,16 @@ describe('SongIndex', () => {
       song('title', '{title: Světlo}\n{start_of_verse}\nNěco jiného\n{end_of_verse}')
     ])
     expect(ids(idx, 'svetlo')).toEqual(['title', 'lyrics'])
+  })
+
+  it('ranks an exact title first, then titles starting with the phrase', () => {
+    const idx = new SongIndex()
+    idx.setAll([
+      song('contains', '{title: Moje Světlo}\n{start_of_verse}\nx\n{end_of_verse}'),
+      song('starts', '{title: Světlo nad městem}\n{start_of_verse}\nx\n{end_of_verse}'),
+      song('exact', '{title: Světlo}\n{start_of_verse}\nx\n{end_of_verse}')
+    ])
+    expect(ids(idx, 'světlo')).toEqual(['exact', 'starts', 'contains'])
   })
 
   it('returns [] for an empty or whitespace query', () => {

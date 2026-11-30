@@ -12,6 +12,7 @@ import {
   MoreHorizontal,
   Pencil,
   Play,
+  Presentation,
   Trash2,
   Undo2,
   Wallpaper
@@ -25,6 +26,7 @@ import { cn } from '@/lib/cn'
 import { mediaUrl } from '@/store/media'
 import { addMediaToPlan, projectMediaNow, setLocalOnly, toggleBackground, toggleLogo } from './actions'
 import { formatDuration, formatFileSize } from './format'
+import { PresentationThumb } from './presentation/PresentationPage'
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
@@ -34,7 +36,10 @@ function Chip({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** One media file: thumbnail (video = first frame + duration), name, size and an action menu. */
+/**
+ * One media file: thumbnail (video = first frame + duration, presentation = first page), name,
+ * size and an action menu.
+ */
 export function MediaCard({
   item,
   isLogo,
@@ -53,7 +58,15 @@ export function MediaCard({
   const [duration, setDuration] = useState<number | null>(null)
   const url = mediaUrl(item)
   const tooLarge = item.size > MAX_SYNC_MEDIA_BYTES
-  const kindLabel = item.kind === 'video' ? cs.media.video : cs.media.image
+  const isPresentation = item.kind === 'presentation'
+  const kindLabel =
+    item.kind === 'video'
+      ? cs.media.video
+      : isPresentation
+        ? item.pageCount
+          ? `${cs.media.presentation.label} · ${cs.media.presentation.pages(item.pageCount)}`
+          : cs.media.presentation.label
+        : cs.media.image
   const durationText = duration !== null ? formatDuration(duration) : ''
 
   const guarded = (fn: () => Promise<void>) => () => {
@@ -75,6 +88,8 @@ export function MediaCard({
             <ImageOff className="size-5" aria-hidden />
             {cs.media.brokenFile}
           </div>
+        ) : isPresentation ? (
+          <PresentationThumb url={url} page={1} onError={() => setBroken(true)} />
         ) : item.kind === 'image' ? (
           <img
             src={url}
@@ -114,6 +129,14 @@ export function MediaCard({
               </Chip>
             ) : null}
           </div>
+        ) : null}
+        {isPresentation && !broken ? (
+          <span
+            aria-hidden
+            className="absolute bottom-2 left-2 grid size-7 place-items-center rounded-full bg-black/65 text-white"
+          >
+            <Presentation className="size-3.5" />
+          </span>
         ) : null}
         {item.kind === 'video' && !broken ? (
           <>
@@ -166,15 +189,20 @@ export function MediaCard({
               <MonitorPlay aria-hidden />
               {cs.common.projectNow}
             </MenuItem>
-            <MenuSeparator />
-            <MenuItem onSelect={() => toggleLogo(item)}>
-              {isLogo ? <BadgeX aria-hidden /> : <BadgeCheck aria-hidden />}
-              {isLogo ? cs.media.removeLogo : cs.media.useAsLogo}
-            </MenuItem>
-            <MenuItem onSelect={() => toggleBackground(item)}>
-              {isBackground ? <Undo2 aria-hidden /> : <Wallpaper aria-hidden />}
-              {isBackground ? cs.media.resetBackground : cs.media.useAsBackground}
-            </MenuItem>
+            {/* A presentation is projected page by page – never a logo or a background. */}
+            {isPresentation ? null : (
+              <>
+                <MenuSeparator />
+                <MenuItem onSelect={() => toggleLogo(item)}>
+                  {isLogo ? <BadgeX aria-hidden /> : <BadgeCheck aria-hidden />}
+                  {isLogo ? cs.media.removeLogo : cs.media.useAsLogo}
+                </MenuItem>
+                <MenuItem onSelect={() => toggleBackground(item)}>
+                  {isBackground ? <Undo2 aria-hidden /> : <Wallpaper aria-hidden />}
+                  {isBackground ? cs.media.resetBackground : cs.media.useAsBackground}
+                </MenuItem>
+              </>
+            )}
             <MenuSeparator />
             <DropdownMenu.CheckboxItem
               checked={item.localOnly}

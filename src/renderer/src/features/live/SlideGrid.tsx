@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { Pencil } from 'lucide-react'
 import type { LiveState } from '@core/live/state'
 import { SlideTile } from '@/components/common/SlideTile'
 import { SECTION_DOT, sectionLabel } from '@/components/common/SectionBadge'
 import { EmptyState } from '@/components/common/EmptyState'
+import { Button } from '@/components/ui/button'
 import { cs } from '@/i18n/cs'
 import { cn } from '@/lib/cn'
 import type { LiveItem } from '@/live/items'
@@ -13,12 +15,15 @@ export function SlideGrid({
   item,
   live,
   nextState,
-  onSlide
+  onSlide,
+  onEdit
 }: {
   item: LiveItem
   live: LiveState
   nextState: LiveState | null
   onSlide: (index: number) => void
+  /** Songs can be edited right here (text, size, colour, sections). */
+  onEdit?: () => void
 }) {
   const media = useMedia((s) => s.items)
   // The countdown covers the slide on the wall just like black/logo/hidden text.
@@ -62,9 +67,17 @@ export function SlideGrid({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-col gap-2.5 border-b border-line px-5 py-3">
-        <div className="min-w-0">
-          <h1 className="truncate text-screen font-[650] tracking-[-0.01em] text-ink">{item.title}</h1>
-          {item.subtitle ? <p className="truncate text-small text-ink-2">{item.subtitle}</p> : null}
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-screen font-[650] tracking-[-0.01em] text-ink">{item.title}</h1>
+            {item.subtitle ? <p className="truncate text-small text-ink-2">{item.subtitle}</p> : null}
+          </div>
+          {onEdit ? (
+            <Button size="sm" onClick={onEdit}>
+              <Pencil aria-hidden />
+              {cs.slideEditor.edit}
+            </Button>
+          ) : null}
         </div>
         {jumps.length > 1 ? (
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label={cs.live.sectionsJump}>

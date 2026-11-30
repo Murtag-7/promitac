@@ -14,9 +14,10 @@ import { Button } from '@/components/ui/button'
 import { cs } from '@/i18n/cs'
 import { cn } from '@/lib/cn'
 import type { LiveItem } from '@/live/items'
-import { useLive } from '@/store/live'
+import { insertAfterLive, useLive } from '@/store/live'
 import { sortPlans, usePlans } from '@/store/plans'
 import { formatPlanDate } from '@/features/plan/format'
+import { SongPicker } from '@/features/plan/AddItemBar'
 
 export const ITEM_ICON: Record<PlanItem['type'], typeof Music4> = {
   song: Music4,
@@ -129,7 +130,14 @@ export function CueList({
           )
         })}
       </ol>
-      <div className="border-t border-line p-2">
+      <div className="flex flex-col gap-0.5 border-t border-line p-2">
+        <SongPicker
+          label={cs.live.addSong}
+          variant="ghost"
+          side="right"
+          triggerClassName="w-full justify-start"
+          onPick={(songId) => void insertAfterLive({ type: 'song', songId })}
+        />
         <Button variant="ghost" size="sm" className="w-full justify-start" onClick={onEditPlan}>
           <Pencil aria-hidden />
           {cs.live.editPlan}

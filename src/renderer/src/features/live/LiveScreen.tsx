@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CalendarPlus, ListMusic } from 'lucide-react'
 import { liveReducer } from '@core/live/state'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -14,6 +14,7 @@ import { useSettings } from '@/store/settings'
 import { useUi } from '@/store/ui'
 import { CueList } from './CueList'
 import { LiveSidebar } from './LiveSidebar'
+import { LiveSongEditor } from './LiveSongEditor'
 import { SlideGrid } from './SlideGrid'
 
 /** Plan items with their slides for the live plan (reactive). */
@@ -51,6 +52,7 @@ export function LiveScreen() {
   const setView = useUi((s) => s.setView)
   const openPlan = useUi((s) => s.openPlan)
 
+  const [editing, setEditing] = useState(false)
   const selected =
     items.find((i) => i.id === selectedItemId) ?? items.find((i) => i.id === live.itemId) ?? items[0]
 
@@ -90,12 +92,19 @@ export function LiveScreen() {
               {cs.live.editPlan}
             </Button>
           </EmptyState>
+        ) : selected && editing && selected.item.type === 'song' ? (
+          <LiveSongEditor
+            key={selected.item.songId}
+            songId={selected.item.songId}
+            onClose={() => setEditing(false)}
+          />
         ) : selected ? (
           <SlideGrid
             item={selected}
             live={live}
             nextState={nextState}
             onSlide={(i) => dispatch({ type: 'goto', itemId: selected.id, slideIndex: i })}
+            onEdit={selected.item.type === 'song' && !selected.problem ? () => setEditing(true) : undefined}
           />
         ) : (
           <EmptyState title={cs.live.selectItem} />

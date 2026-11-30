@@ -124,7 +124,7 @@ function PlanEditor({ planId }: { planId: string }) {
   const selected = liveItems.find((i) => i.id === selectedItemId)
 
   return (
-    <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+    <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_minmax(320px,420px)]">
       <section className="flex min-h-0 flex-col" aria-label={plan.title}>
         <header className="flex flex-wrap items-end gap-3 border-b border-line px-6 py-4">
           <div className="flex min-w-[260px] flex-1 flex-col gap-1">
@@ -246,7 +246,7 @@ function PlanEditor({ planId }: { planId: string }) {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {selected ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-col gap-2">
               {selected.slides.map((s, i) => {
                 const prev = selected.slides[i - 1]
                 const m = s.mediaId ? media.find((x) => x.id === s.mediaId) : undefined
@@ -258,6 +258,7 @@ function PlanEditor({ planId }: { planId: string }) {
                     state="idle"
                     showSection={!prev || prev.id.split('.')[0] !== s.id.split('.')[0]}
                     mediaUrl={m && m.kind === 'image' ? mediaUrl(m) : undefined}
+                    full
                   />
                 )
               })}
