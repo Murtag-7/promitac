@@ -5,6 +5,7 @@ import { fitFontSize } from '@core/slides/fit'
 import { czechNoBreaks } from '@core/util/text'
 import { CANVAS, FONTS, type Theme, type ThemeBackground } from '@core/theme/model'
 import { cn } from '@/lib/cn'
+import { PresentationPage } from '@/features/media/presentation/PresentationPage'
 import './fonts.css'
 
 export type ProjectionMode = 'output' | 'preview'
@@ -241,7 +242,9 @@ function BackgroundLayer({
   const m = frame.media[bg.mediaId]
   return (
     <div className="absolute inset-0" style={{ background: bg.fallbackColor }}>
-      {m ? <MediaElement url={m.url} kind={m.kind} fit="cover" mode={mode} loop withSound={false} /> : null}
+      {m && m.kind !== 'presentation' ? (
+        <MediaElement url={m.url} kind={m.kind} fit="cover" mode={mode} loop withSound={false} />
+      ) : null}
       {theme.dim > 0 ? <div className="absolute inset-0 bg-black" style={{ opacity: theme.dim }} /> : null}
     </div>
   )
@@ -249,7 +252,7 @@ function BackgroundLayer({
 
 function LogoLayer({ frame, mode }: { frame: OutputFrame; mode: ProjectionMode }) {
   const m = frame.logoMediaId ? frame.media[frame.logoMediaId] : undefined
-  if (!m) return null
+  if (!m || m.kind === 'presentation') return null
   return (
     <div className="absolute inset-0 grid place-items-center">
       <div style={{ width: '56%', height: '56%' }}>
@@ -304,7 +307,9 @@ function SlideContent({
     const m = slide.mediaId ? frame.media[slide.mediaId] : undefined
     return (
       <div className="absolute inset-0 bg-black">
-        {m ? (
+        {m?.kind === 'presentation' ? (
+          <PresentationPage url={m.url} page={slide.page ?? 1} />
+        ) : m ? (
           <MediaElement url={m.url} kind={m.kind} fit="contain" mode={mode} loop={false} withSound />
         ) : null}
       </div>

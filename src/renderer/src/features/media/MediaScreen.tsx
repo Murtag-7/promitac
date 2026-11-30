@@ -1,6 +1,12 @@
 import { useRef, useState } from 'react'
-import { ImagePlus, Images, Upload } from 'lucide-react'
-import { IMAGE_EXTENSIONS, type MediaItem, VIDEO_EXTENSIONS } from '@core/media/model'
+import { ImagePlus, Images, LoaderCircle, Upload } from 'lucide-react'
+import {
+  IMAGE_EXTENSIONS,
+  type MediaItem,
+  PDF_MIME,
+  PRESENTATION_EXTENSIONS,
+  VIDEO_EXTENSIONS
+} from '@core/media/model'
 import { EmptyState } from '@/components/common/EmptyState'
 import { Button } from '@/components/ui/button'
 import { cs } from '@/i18n/cs'
@@ -19,16 +25,18 @@ const ACCEPT = [
   'video/mp4',
   'video/webm',
   'video/quicktime',
-  ...[...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS].map((ext) => `.${ext}`)
+  PDF_MIME,
+  ...[...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...PRESENTATION_EXTENSIONS].map((ext) => `.${ext}`)
 ].join(',')
 
 function hasFiles(e: React.DragEvent): boolean {
   return Array.from(e.dataTransfer.types).includes('Files')
 }
 
-/** Media library: grid of images and videos, drag & drop anywhere on the screen. */
+/** Media library: grid of images, videos and presentations, drag & drop anywhere on the screen. */
 export function MediaScreen() {
   const items = useMedia((s) => s.items)
+  const pendingPresentations = useMedia((s) => s.pendingPresentations)
   const logoId = useSettings((s) => s.settings.logoMediaId)
   const background = useLive((s) => s.backgroundOverride)
   const [pending, setPending] = useState(0)
@@ -108,7 +116,7 @@ export function MediaScreen() {
         />
       </header>
 
-      {items.length === 0 && pending === 0 ? (
+      {items.length === 0 && pending === 0 && pendingPresentations.length === 0 ? (
         <div className="min-h-0 flex-1 p-6">
           <div className="h-full rounded-panel border border-dashed border-line-strong">
             <EmptyState
@@ -127,9 +135,22 @@ export function MediaScreen() {
         <div className="min-h-0 flex-1 overflow-y-auto">
           <ul
             aria-label={cs.media.gridLabel}
-            aria-busy={pending > 0 || undefined}
+            aria-busy={pending > 0 || pendingPresentations.length > 0 || undefined}
             className="grid grid-cols-[repeat(auto-fill,minmax(228px,1fr))] gap-x-4 gap-y-6 p-6"
           >
+            {pendingPresentations.map((p) => (
+              <li key={p.id} className="flex min-w-0 flex-col gap-2.5" data-pending-presentation>
+                <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-card bg-raised px-4 text-center ring-1 ring-inset ring-line">
+                  <LoaderCircle className="size-5 animate-spin text-ink-2" aria-hidden />
+                  <span className="text-small font-[550] text-ink" role="status">
+                    {p.converting ? cs.media.presentation.converting : cs.media.presentation.adding}
+                  </span>
+                </div>
+                <div className="truncate pl-0.5 text-body font-[550] text-ink-2" title={p.name}>
+                  {p.name}
+                </div>
+              </li>
+            ))}
             {Array.from({ length: pending }, (_, i) => (
               <li key={`pending-${i}`} aria-hidden className="flex flex-col gap-2.5">
                 <div className="aspect-video animate-pulse rounded-card bg-raised" />
