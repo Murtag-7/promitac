@@ -51,6 +51,13 @@ Pod tlačítky můžete napsat **Upozornění** (pás dole na plátně, třeba �
 
 Na konci písně šipka pokračuje další položkou plánu.
 
+**Překlep nebo změna během promítání:** nad slajdy klikněte **Upravit píseň**. Text opravíte přímo
+v rámečcích slajdů, stejně jako v prezentaci (viz níže). Změna se hned ukáže na plátně a uloží do knihovny.
+**Hotovo** vás vrátí ke slajdům.
+
+**Píseň, která není v plánu:** pod plánem klikněte **Přidat píseň mimo plán**, napište kus názvu nebo textu
+a zmáčkněte **Enter**. Píseň se zařadí za to, co je na plátně, a stačí kliknout na slajd.
+
 ## Nová píseň
 
 1. Vpravo nahoře klikněte **Import písně**.
@@ -59,7 +66,24 @@ Na konci písně šipka pokračuje další položkou plánu.
 3. Zkontrolujte název. U fotek klikněte **Upravit** a projděte zvýrazněná slova – tam si program nebyl jistý.
 4. Klikněte **Přidat do knihovny**. Píseň teď najdete v záložce **Písně** a můžete ji přidat do plánu.
 
-Překlep v písni opravíte v záložce **Písně** přímo v textu. Ukládá se samo.
+## Úpravy písně
+
+V záložce **Písně** (nebo v Živě přes **Upravit píseň**) má každý slajd svůj černý rámeček – píšete do něj
+jako do prezentace. Ukládá se samo.
+
+- **Enter** = nový řádek. **Prázdný řádek** rozdělí slajd na dva, **Enter dvakrát na konci** založí další
+  slajd. **Backspace** na začátku slajdu ho spojí s předchozím.
+- **A− / A+** zmenší nebo zvětší písmo, vedle vyberete **barvu písma**. Platí jen pro tuhle píseň.
+- Nabídka u sekce změní **Sloka ↔ Refrén** (a další). Dole přidáte novou sekci, pod slajdy **Přidat slajd**.
+- Akordy zůstávají u svých slov. Kdo je chce upravovat, přepne nahoře na **Kód (ChordPro)**.
+
+**Hledání** najde píseň jen podle přesných slov z názvu nebo textu (na háčcích a velkých písmenech nezáleží).
+Tlačítko **Najít duplicity** dole pod seznamem písní ukáže písně, které jsou v knihovně dvakrát.
+
+## Prezentace (PowerPoint)
+
+Záložka **Média** → **Přidat média** → vyberte `.pptx` (nebo PDF), případně soubor do okna přetáhněte. Každá stránka prezentace je jeden
+slajd. Do plánu ji přidáte jako každé jiné médium a na plátně listujete šipkami.
 
 ## Bible
 

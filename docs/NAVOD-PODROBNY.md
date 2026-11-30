@@ -21,7 +21,7 @@ Barvy mají vždy stejný význam:
    - **Text / oznámení** – nadpis a text; prázdný řádek v textu = nový slajd.
    - **Prázdný slajd** – jen pozadí bez textu (třeba na modlitbu).
 3. Pořadí změníte **přetažením** za úchyt vlevo (nebo klávesnicí: Tab na úchyt, mezerník, šipky, mezerník).
-4. Kliknutím na položku vpravo uvidíte, jak budou vypadat slajdy.
+4. Kliknutím na položku vpravo uvidíte celý text všech jejích slajdů.
 5. Hotovo? **Promítat tento plán**.
 
 Tipy: **⋯ → Duplikovat na datum** zkopíruje minulý plán, **Uložit jako šablonu** si uloží stálou kostru bohoslužby.
@@ -35,6 +35,10 @@ Tipy: **⋯ → Duplikovat na datum** zkopíruje minulý plán, **Uložit jako �
 - **Vpravo** vidíte, co je **Živě** (červený rámeček) a co je **Další** (zelený). Červená znamená vždy jen
   „tohle je teď na plátně" – když je plátno černé nebo text skrytý, náhled to ukáže štítkem
   (např. „Text skrytý · Zpět na slajd Esc"). Klik na náhled **Další** ho pošle na plátno.
+- **Upravit píseň** (nad slajdy písně) otevře úpravu přímo v Živě – text, velikost a barvu písma, typ sekcí,
+  nové slajdy (viz [kapitolu 4](#4-úprava-písně-záložka-písně)). Každá změna se hned ukáže na plátně a uloží
+  do knihovny. **Hotovo** vrátí zpět ke slajdům. Při psaní klávesové zkratky nereagují, klikr ano.
+- **Přidat píseň mimo plán** (pod plánem) najde píseň v knihovně a zařadí ji za to, co je právě na plátně.
 
 ### Rychlá tlačítka
 
@@ -86,7 +90,8 @@ v záložce Živě, když nepíšete do textového pole. Přehled zkratek otevř
 3. Asistent odpoví kartou písně: název, počet sekcí, náhled slajdů.
    - **Text se nikdy nemění** – asistent jen rozpozná sloky, refrény a akordy.
    - U fotek může být „N míst ke kontrole" – v **Upravit** jsou nejistá slova zvýrazněná oranžově vedle
-     původního obrázku. Porovnejte je s předlohou a případně opravte.
+     původního obrázku a slajdy s nimi mají oranžový rámeček **Zkontrolovat**. Porovnejte je s předlohou
+     a opravte přímo v rámečcích slajdů (stejně jako v záložce Písně).
 4. Zkontrolujte **název** a klikněte **Přidat do knihovny**. Pokud už podobná píseň v knihovně je,
    asistent se zeptá: **Nahradit** nebo **Uložit jako novou**.
 
@@ -94,11 +99,37 @@ Všechno běží offline přímo v počítači, nic se neodesílá na internet.
 
 ## 4. Úprava písně: záložka Písně
 
-- Vlevo hledání a seznam. Vpravo editor ve formátu **ChordPro**:
-  - akordy v hranatých závorkách: `[G]Text první [D]sloky`,
-  - sekce: `{start_of_verse: V1}` … `{end_of_verse}`, refrén `{start_of_chorus: C}` … `{end_of_chorus}`,
-    most `{start_of_bridge: B}`, předrefrén `{start_of_prechorus: P}`,
-  - prázdný řádek uvnitř sekce = nový slajd.
+- Vlevo hledání a seznam. **Hledání** najde píseň podle přesných slov z názvu nebo z textu (háčky, čárky
+  a velká písmena nevadí, poslední slovo stačí napsat zčásti). Podobně znějící, ale jiná slova nenajde –
+  „Ježíš je můj pán" se neukáže na dotaz „Ježíši, můj pane".
+- **Najít duplicity** (dole pod seznamem) ukáže písně se stejným názvem nebo s hodně podobným textem.
+  Nahoře ve skupině je vždy nejúplnější verze; ostatní otevřete, porovnáte a případně smažete
+  (smazání jde vrátit tlačítkem **Vrátit**).
+- Vpravo je editor. Nahoře přepínáte **Snímky** (výchozí) a **Kód (ChordPro)**.
+
+### Snímky – úpravy jako v prezentaci
+
+- Každý slajd je černý rámeček s písmem, jaké bude na plátně. Pište do něj rovnou.
+- **Enter** = nový řádek. **Prázdný řádek** rozdělí slajd na dva (po kliknutí jinam), **Enter dvakrát na konci**
+  slajdu hned založí další. **Backspace** na začátku slajdu ho spojí s předchozím, koš vpravo nahoře slajd smaže.
+- **Velikost písma** (A− / A+) a **Barva písma** platí jen pro tuto píseň, motiv zůstává. **Podle motivu**
+  vrátí barvu motivu.
+- U každé sekce je nabídka **Sloka / Refrén / Předrefrén / Most / …** – tak změníte, co je refrén a co sloka.
+  **Přidat slajd** je pod slajdy sekce, novou sekci přidáte úplně dole.
+- Když má slajd víc řádků, než se vejde (nastavení „Řádků na slajd"), uvidíte u něj, na kolik slajdů se na
+  plátně rozdělí.
+- Akordy zůstávají u svých slov, i když text opravíte nebo řádek rozdělíte.
+
+### Kód (ChordPro) – pro pokročilé
+
+- akordy v hranatých závorkách: `[G]Text první [D]sloky`,
+- sekce: `{start_of_verse: V1}` … `{end_of_verse}`, refrén `{start_of_chorus: C}` … `{end_of_chorus}`,
+  most `{start_of_bridge: B}`, předrefrén `{start_of_prechorus: P}`,
+- prázdný řádek uvnitř sekce = nový slajd; velikost a barvu písma ukládají řádky `{x_text_scale: 1.2}`
+  a `{x_text_color: #ffd54f}`.
+
+### Pro obě úpravy
+
 - Změny se ukládají samy (nebo Ctrl/Cmd+S).
 - **Pořadí při promítání**: přetahujte štítky sekcí, kliknutím na „+ Refrén" refrén přidáte znovu – text se
   nekopíruje.
@@ -114,9 +145,16 @@ a anglická King James (obě volná díla). Vlastní překlad, ke kterému má s
 
 ## 6. Média
 
-Záložka **Média**: přetáhněte obrázky (JPG, PNG, WebP) a videa (MP4, WebM, MOV). U každého média je menu:
-přidat do plánu jako slajd, promítnout hned, **použít jako logo sboru**, použít jako pozadí na plátně.
-Video na pozadí běží ve smyčce bez zvuku.
+Záložka **Média**: přetáhněte obrázky (JPG, PNG, WebP), videa (MP4, WebM, MOV) a **prezentace**
+(PowerPoint `.pptx`, `.ppt`, Keynote, OpenDocument nebo PDF). U každého média je menu: přidat do plánu,
+promítnout hned, **použít jako logo sboru**, použít jako pozadí na plátně. Video na pozadí běží ve smyčce
+bez zvuku.
+
+**Prezentace** se promítá stránku po stránce, přesně jak vypadá (žádný export do obrázků není potřeba).
+V Živě má každá stránka svůj slajd a listujete šipkami nebo klikrem. PowerPoint se při nahrání jednou
+převede do PDF – k tomu musí být v počítači PowerPoint, Keynote (Mac) nebo LibreOffice (zdarma). Bez nich
+nahrajte prezentaci uloženou jako PDF (v PowerPointu **Soubor → Uložit jako → PDF**). Do sdílené knihovny
+se prezentace ukládá jako PDF, takže ji uvidí i počítače bez PowerPointu.
 
 ## 7. Nastavení
 

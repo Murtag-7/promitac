@@ -320,7 +320,7 @@ export function SongEditor({ songId }: { songId: string }) {
               </p>
             ) : (
               <div
-                className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2"
+                className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2"
                 data-testid="song-slides"
               >
                 {slides.map((s, i) => {
@@ -333,6 +333,7 @@ export function SongEditor({ songId }: { songId: string }) {
                       state={i === previewIndex ? 'selected' : 'idle'}
                       showSection={!prev || prev.id.split('.')[0] !== s.id.split('.')[0]}
                       onClick={() => setPreviewIndex(i)}
+                      full
                     />
                   )
                 })}

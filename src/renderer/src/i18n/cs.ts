@@ -185,7 +185,7 @@ export const cs = {
       sameTitle: 'Stejný název',
       sameText: 'Stejný text',
       similarText: (percent: number) => `Podobný text (${percent} %)`,
-      lines: (n: number) => (n === 1 ? '1 řádek' : n < 5 ? `${n} řádky` : `${n} řádků`),
+      lines: (n: number) => (n === 1 ? '1 řádek' : n >= 2 && n < 5 ? `${n} řádky` : `${n} řádků`),
       openSong: 'Otevřít',
       confirmDelete: 'Opravdu smazat',
       deleted: (t: string) => `„${t}“ smazáno`
