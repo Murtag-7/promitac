@@ -77,4 +77,4 @@ K promítání není potřeba internet.
 
 ---
 
-Všechno ostatní (motivy, média, zálohy, sdílení písní se sborem) je v [podrobném návodu](NAVOD-PODROBNY.md).
+Všechno ostatní (motivy, média a prezentace z PowerPointu, zálohy, sdílení písní se sborem) je v [podrobném návodu](NAVOD-PODROBNY.md).

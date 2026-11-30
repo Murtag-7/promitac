@@ -17,7 +17,7 @@ Barvy mají vždy stejný význam:
 2. Přidávejte položky tlačítky nad seznamem:
    - **Píseň** – začněte psát název nebo kus textu (diakritika nevadí: „zehnej" najde „Žehnej"), Enter přidá první.
    - **Bible** – napište odkaz, např. `J 3,16`, `Ž 23`, `1K 13,4-7`, a vyberte překlad.
-   - **Médium** – obrázek nebo video z knihovny médií.
+   - **Médium** – obrázek, video nebo prezentace z knihovny médií.
    - **Text / oznámení** – nadpis a text; prázdný řádek v textu = nový slajd.
    - **Prázdný slajd** – jen pozadí bez textu (třeba na modlitbu).
 3. Pořadí změníte **přetažením** za úchyt vlevo (nebo klávesnicí: Tab na úchyt, mezerník, šipky, mezerník).
@@ -114,9 +114,20 @@ a anglická King James (obě volná díla). Vlastní překlad, ke kterému má s
 
 ## 6. Média
 
-Záložka **Média**: přetáhněte obrázky (JPG, PNG, WebP) a videa (MP4, WebM, MOV). U každého média je menu:
-přidat do plánu jako slajd, promítnout hned, **použít jako logo sboru**, použít jako pozadí na plátně.
-Video na pozadí běží ve smyčce bez zvuku.
+Záložka **Média**: přetáhněte obrázky (JPG, PNG, WebP), videa (MP4, WebM, MOV) a prezentace
+(PowerPoint, Keynote, LibreOffice nebo PDF). U každého média je menu: přidat do plánu, promítnout
+hned, **použít jako logo sboru**, použít jako pozadí na plátně. Video na pozadí běží ve smyčce bez zvuku.
+
+**Prezentace** (oznámení, kázání): přetáhněte soubor z PowerPointu přímo sem – nic nemusíte
+předem exportovat. Promítač si ji převede na PDF (chvíli to trvá, na kartě běží „Převádím
+prezentaci…"). Karta pak ukáže první stranu a počet stran. V plánu je prezentace jedna položka,
+klikr nebo šipky ji promítají **stránku po stránce** a po poslední straně pokračují další položkou plánu.
+
+- K převodu je potřeba PowerPoint (Windows, Mac), Keynote (Mac) nebo zdarma LibreOffice.
+- Když nic z toho v počítači není, Promítač poradí uložit prezentaci jako PDF: v PowerPointu
+  **Soubor → Uložit jako → PDF**, v Keynote **Soubor → Exportovat do → PDF**, v Google Prezentacích
+  **Soubor → Stáhnout → Dokument PDF**. PDF pak přetáhněte do Médií.
+- Animace a videa uvnitř prezentace se nepřehrávají – promítá se každá strana jako obrázek.
 
 ## 7. Nastavení
 
