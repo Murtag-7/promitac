@@ -398,15 +398,17 @@ export const cs = {
   media: {
     title: 'Média',
     import: 'Přidat média',
-    dropHint: 'Přetáhněte sem obrázky (JPG, PNG, WebP) nebo videa (MP4, WebM, MOV).',
+    dropHint:
+      'Přetáhněte sem obrázky (JPG, PNG, WebP), videa (MP4, WebM, MOV) nebo prezentace (PowerPoint, Keynote, PDF).',
     empty: 'Zatím žádná média',
-    emptyHint: 'Obrázky a videa můžete použít jako slajd, pozadí motivu nebo logo sboru.',
+    emptyHint:
+      'Obrázky a videa můžete použít jako slajd, pozadí motivu nebo logo sboru. Prezentace se promítají stránku po stránce.',
     useAsLogo: 'Použít jako logo sboru',
     isLogo: 'Logo sboru',
     useAsBackground: 'Použít jako pozadí na plátně',
     localOnly: 'Jen na tomto počítači',
     localOnlyHint: 'Soubor se nesynchronizuje do sdílené knihovny (velké soubory nad 50 MB vždy).',
-    unsupported: (n: string) => `Soubor ${n} není podporovaný obrázek ani video.`,
+    unsupported: (n: string) => `Soubor ${n} není podporovaný obrázek, video ani prezentace.`,
     image: 'Obrázek',
     video: 'Video',
     deleteTitle: 'Smazat médium?',
@@ -419,7 +421,7 @@ export const cs = {
     imported: (n: number) =>
       n === 1 ? 'Přidáno 1 médium' : n >= 2 && n <= 4 ? `Přidána ${n} média` : `Přidáno ${n} médií`,
     importFailed: 'Soubory se nepodařilo přidat.',
-    unsupportedMany: (n: number) => `${n} soubory nejsou podporované obrázky ani videa.`,
+    unsupportedMany: (n: number) => `${n} soubory nejsou podporované obrázky, videa ani prezentace.`,
     actionsFor: (n: string) => `Možnosti: ${n}`,
     addedToPlan: (n: string) => `„${n}“ je v plánu`,
     showInLive: 'Přejít na Živě',
@@ -436,7 +438,27 @@ export const cs = {
     name: 'Název',
     deleteLogoNote: 'Je nastavené jako logo sboru – logo se zruší.',
     deleted: (n: string) => `„${n}“ smazáno`,
-    brokenFile: 'Soubor nelze zobrazit'
+    brokenFile: 'Soubor nelze zobrazit',
+    presentation: {
+      label: 'Prezentace',
+      pages: (n: number) => `${n} ${n === 1 ? 'strana' : n >= 2 && n <= 4 ? 'strany' : 'stran'}`,
+      page: (n: number) => `Strana ${n}`,
+      converting: 'Převádím prezentaci…',
+      convertingNamed: (n: string) => `Převádím prezentaci „${n}“…`,
+      convertingHint: 'Může to chvíli trvat, u velké prezentace i minutu.',
+      adding: 'Přidávám prezentaci…',
+      addingNamed: (n: string) => `Přidávám prezentaci „${n}“…`,
+      ready: (n: string) => `Prezentace „${n}“ je připravená`,
+      noConverter: (n: string) => `Prezentaci „${n}“ tady nejde převést`,
+      noConverterHint:
+        'Převod potřebuje PowerPoint, Keynote nebo LibreOffice. Uložte prezentaci jako PDF a přetáhněte sem to PDF: v PowerPointu Soubor → Uložit jako → PDF, v Google Prezentacích Soubor → Stáhnout → Dokument PDF.',
+      failed: (n: string) => `Prezentaci „${n}“ se nepodařilo převést`,
+      timeout: (n: string) => `Převod prezentace „${n}“ trval příliš dlouho`,
+      saveAsPdfHint:
+        'Uložte ji jako PDF a přetáhněte sem to PDF: v PowerPointu Soubor → Uložit jako → PDF, v Keynote Soubor → Exportovat do → PDF, v Google Prezentacích Soubor → Stáhnout → Dokument PDF.',
+      invalid: (n: string) => `Soubor „${n}“ není platné PDF`,
+      invalidHint: 'Zkuste ho znovu uložit nebo stáhnout jako PDF.'
+    }
   },
   settings: {
     title: 'Nastavení',

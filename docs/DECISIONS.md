@@ -97,6 +97,7 @@ Rozhodnutí, která jsem udělal sám, protože je zadání neurčovalo. Každé
 - **Zvolený překlad se pamatuje** (`bibleTranslationId`); po odebrání importovaného překladu se vrátí Bible kralická. Položka plánu s odebraným překladem se v Živě ukáže jako „Chybí v knihovně", ne jako věčné načítání.
 - **Importovaný překlad** nikdy nekoliduje id s přibaleným (`en-kjv` → `en-kjv-2`), ukládá se jako gzip JSON do `bibles/`.
 - **Média:** název = původní název souboru bez přípony, soubor se ukládá jako `<id><přípona>`. Náhledy jsou `object-contain` na černé (loga s průhledností nejsou oříznutá). Všechny akce jsou v menu „⋯", klik na obrázek nic nepromítne. Smazání média, které je logem nebo pozadím na plátně, nejdřív logo/pozadí zruší. „Jen na tomto počítači" je nad 50 MB vynucené.
+- **Prezentace (PowerPoint, Keynote, PDF)** se ukládají jako jedno PDF na médium (`<id>.pdf`), takže synchronizace médií zůstala beze změny a promítá se stránka po stránce (jeden slajd = jedna strana). PPTX/PPT/PPS/PPSX/ODP/KEY se převádějí při importu tím, co je v počítači: Windows – PowerPoint (COM přes PowerShell), Mac – PowerPoint, pak Keynote (u `.key` Keynote první), všude – LibreOffice `--headless`; když nic z toho není, aplikace srozumitelně poradí uložit prezentaci jako PDF. Počet stran spočítá okno ovládání po importu (pdf.js) a uloží ho k médiu; prezentace nejde použít jako logo ani pozadí.
 
 ## Nastavení
 

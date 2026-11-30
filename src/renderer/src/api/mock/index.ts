@@ -1,7 +1,15 @@
 import type { SongFile } from '@core/chordpro/model'
 import type { BibleData, BibleTranslationInfo } from '@core/bible/model'
 import type { OutputFrame } from '@core/live/frame'
-import { type MediaItem, MAX_SYNC_MEDIA_BYTES, mediaKindFromName, mimeFromName } from '@core/media/model'
+import {
+  looksLikePdf,
+  type MediaItem,
+  MAX_SYNC_MEDIA_BYTES,
+  mediaKindFromName,
+  mimeFromName,
+  needsConversion
+} from '@core/media/model'
+import { PresentationError } from '@core/media/presentation'
 import type { ServicePlan } from '@core/plan/model'
 import { type AppSettings, withDefaults } from '@core/settings/model'
 import type { Theme } from '@core/theme/model'
@@ -191,7 +199,7 @@ export function createMockApi(): PromitacApi {
         const added: MediaItem[] = []
         for (const file of files) {
           const kind = mediaKindFromName(file.name)
-          if (!kind) continue
+          if (!kind || needsConversion(file.name)) continue
           const id = newId()
           mediaUrls.set(id, URL.createObjectURL(file))
           const item: MediaItem = {
@@ -209,6 +217,30 @@ export function createMockApi(): PromitacApi {
         media = [...media, ...added]
         save('media', media)
         return added
+      },
+      // The browser cannot run PowerPoint or LibreOffice: PDFs work, everything else asks for a PDF.
+      importPresentation: async (file) => {
+        if (mediaKindFromName(file.name) !== 'presentation')
+          throw new PresentationError('unsupported', file.name)
+        if (needsConversion(file.name)) throw new PresentationError('no-converter', file.name)
+        if (!looksLikePdf(new Uint8Array(await file.slice(0, 1024).arrayBuffer()))) {
+          throw new PresentationError('invalid', file.name)
+        }
+        const id = newId()
+        mediaUrls.set(id, URL.createObjectURL(file))
+        const item: MediaItem = {
+          id,
+          name: file.name.replace(/\.[^.]+$/, ''),
+          kind: 'presentation',
+          fileName: `${id}.pdf`,
+          mime: mimeFromName(file.name),
+          size: file.size,
+          localOnly: file.size > MAX_SYNC_MEDIA_BYTES,
+          updatedAt: nowIso()
+        }
+        media = [...media, item]
+        save('media', media)
+        return { ...item }
       },
       update: async (item) => {
         media = media.map((m) => (m.id === item.id ? { ...item } : m))

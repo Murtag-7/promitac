@@ -5,6 +5,7 @@ import type { Song } from '@core/chordpro/model'
 import type { OutputFrame } from '@core/live/frame'
 import type { LiveState } from '@core/live/state'
 import type { MediaItem } from '@core/media/model'
+import { presentationSlides } from '@core/media/presentation'
 import type { PlanItem, ServicePlan } from '@core/plan/model'
 import type { AppSettings } from '@core/settings/model'
 import { songToSlides, textToSlides } from '@core/slides/generate'
@@ -74,6 +75,16 @@ export function buildLiveItem(item: PlanItem, deps: LiveDeps): LiveItem {
     case 'media': {
       const m = deps.media.find((x) => x.id === item.mediaId)
       if (!m) return { id: item.id, item, title: cs.live.mediaMissing, slides: [], problem: 'missing' }
+      if (m.kind === 'presentation') {
+        const slides = presentationSlides(m.id, m.pageCount)
+        return {
+          id: item.id,
+          item,
+          title: m.name,
+          subtitle: `${cs.media.presentation.label} · ${cs.media.presentation.pages(slides.length)}`,
+          slides
+        }
+      }
       return {
         id: item.id,
         item,

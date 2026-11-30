@@ -63,6 +63,19 @@ const api: PromitacApi = {
       )
       return invoke<MediaItem[]>(IPC.mediaImportBuffers, buffers)
     },
+    importPresentation: async (file) => {
+      let path = ''
+      try {
+        path = webUtils.getPathForFile(file)
+      } catch {
+        path = ''
+      }
+      if (path) return invoke<MediaItem>(IPC.mediaImportPresentation, { name: file.name, path })
+      return invoke<MediaItem>(IPC.mediaImportPresentation, {
+        name: file.name,
+        data: await file.arrayBuffer()
+      })
+    },
     update: (item) => invoke(IPC.mediaUpdate, item),
     remove: (id) => invoke(IPC.mediaRemove, id),
     url: (item) => `${APP_SCHEME}://${MEDIA_HOST}/${encodeURIComponent(item.fileName)}`

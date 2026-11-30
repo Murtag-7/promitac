@@ -126,7 +126,9 @@ test('local-only flag toggles and unsupported files are reported', async ({ page
     { name: 'pozadi-podvecer.png', mimeType: 'image/png', buffer: readFileSync(BACKGROUND) },
     { name: 'poznamky.txt', mimeType: 'text/plain', buffer: Buffer.from('ahoj') }
   ])
-  await expect(page.getByText('Soubor poznamky.txt není podporovaný obrázek ani video.')).toBeVisible()
+  await expect(
+    page.getByText('Soubor poznamky.txt není podporovaný obrázek, video ani prezentace.')
+  ).toBeVisible()
   await expect(grid(page).getByRole('listitem')).toHaveCount(1)
 
   await card(page, 'pozadi-podvecer').getByRole('button', { name: 'Možnosti: pozadi-podvecer' }).click()

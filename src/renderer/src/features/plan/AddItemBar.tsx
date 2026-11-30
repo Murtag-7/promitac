@@ -10,6 +10,7 @@ import { cs } from '@/i18n/cs'
 import { useBible } from '@/store/bible'
 import { songIndex, useLibrary } from '@/store/library'
 import { mediaUrl, useMedia } from '@/store/media'
+import { PresentationThumb } from '@/features/media/presentation/PresentationPage'
 import { useSettings } from '@/store/settings'
 
 type NewItem = PlanItem extends infer T ? (T extends unknown ? Omit<T, 'id'> : never) : never
@@ -213,7 +214,9 @@ function MediaPicker({ onPick }: { onPick: (mediaId: string) => void }) {
                 }}
                 className="press aspect-video overflow-hidden rounded-control bg-black ring-1 ring-inset ring-line hover:ring-light"
               >
-                {m.kind === 'image' ? (
+                {m.kind === 'presentation' ? (
+                  <PresentationThumb url={mediaUrl(m)} page={1} />
+                ) : m.kind === 'image' ? (
                   <img src={mediaUrl(m)} alt={m.name} className="h-full w-full object-cover" />
                 ) : (
                   <video src={mediaUrl(m)} muted preload="metadata" className="h-full w-full object-cover" />

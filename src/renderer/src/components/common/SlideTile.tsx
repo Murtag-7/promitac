@@ -2,6 +2,8 @@ import type { Slide } from '@core/slides/model'
 import { ImageIcon } from 'lucide-react'
 import { cs } from '@/i18n/cs'
 import { cn } from '@/lib/cn'
+import { PresentationThumb } from '@/features/media/presentation/PresentationPage'
+import { mediaUrl as urlOfMedia, useMedia } from '@/store/media'
 import { SectionBadge } from './SectionBadge'
 
 /**
@@ -37,7 +39,7 @@ export function SlideTile({
       onClick={onClick}
       data-slide-index={index}
       data-state={state}
-      aria-label={`${cs.common.project}: ${slide.title ?? ''} ${slide.lines.join(' ')}`.trim()}
+      aria-label={`${cs.common.project}: ${slide.page ? cs.media.presentation.page(slide.page) : (slide.title ?? '')} ${slide.lines.join(' ')}`.trim()}
       aria-pressed={state === 'live'}
       className={cn(
         'group relative flex w-full flex-col overflow-hidden rounded-card bg-raised p-3 text-left ring-1 ring-inset ring-line transition-[box-shadow,background-color] duration-100 hover:bg-raised-2 hover:ring-line-strong',
@@ -66,7 +68,9 @@ export function SlideTile({
         <span className="ml-auto text-meta tabular text-ink-3">{hotkey ?? index + 1}</span>
       </div>
       {slide.kind === 'media' ? (
-        mediaUrl ? (
+        slide.page && slide.mediaId ? (
+          <PageThumb mediaId={slide.mediaId} page={slide.page} />
+        ) : mediaUrl ? (
           <div className="min-h-0 flex-1 overflow-hidden rounded-[6px] bg-black">
             <img src={mediaUrl} alt="" className="h-full w-full object-cover" draggable={false} />
           </div>
@@ -101,5 +105,15 @@ export function SlideTile({
         </div>
       )}
     </button>
+  )
+}
+
+/** Presentation page thumbnail; looks the PDF up itself so callers pass nothing extra. */
+function PageThumb({ mediaId, page }: { mediaId: string; page: number }) {
+  const url = urlOfMedia(useMedia((s) => s.items.find((m) => m.id === mediaId)))
+  return (
+    <div className="min-h-0 flex-1 overflow-hidden rounded-[6px] bg-black">
+      {url ? <PresentationThumb url={url} page={page} /> : null}
+    </div>
   )
 }

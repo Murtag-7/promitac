@@ -28,6 +28,7 @@ const MIME: Record<string, string> = {
   '.m4v': 'video/mp4',
   '.webm': 'video/webm',
   '.mov': 'video/quicktime',
+  '.pdf': 'application/pdf',
   '.mjs.map': 'application/json',
   '.map': 'application/json'
 }

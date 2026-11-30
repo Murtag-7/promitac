@@ -1,3 +1,4 @@
+import type { MediaKind } from '../media/model'
 import type { Slide } from '../slides/model'
 import type { Theme, ThemeBackground } from '../theme/model'
 import type { TextStyle } from '../theme/textStyle'
@@ -20,5 +21,5 @@ export interface OutputFrame {
   /** The live song's own text size / colour, applied on top of the theme. */
   textStyle?: TextStyle
   /** URLs of every media item the frame references (slide, backgrounds, logo). */
-  media: Record<string, { url: string; kind: 'image' | 'video' }>
+  media: Record<string, { url: string; kind: MediaKind }>
 }

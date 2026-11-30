@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
-import { type MediaItem, mediaKindFromName } from '@core/media/model'
+import { type MediaItem, mediaKindFromName, needsConversion } from '@core/media/model'
+import { presentationErrorCode } from '@core/media/presentation'
 import { nowIso } from '@core/util/id'
 import { cs } from '@/i18n/cs'
 import { addToLivePlan, projectNow, useLive } from '@/store/live'
@@ -7,15 +8,26 @@ import { useMedia } from '@/store/media'
 import { useSettings } from '@/store/settings'
 import { useUi } from '@/store/ui'
 
-/** Import picked/dropped files; unsupported ones are reported and skipped. */
+/**
+ * Import picked/dropped files; unsupported ones are reported and skipped. Images and videos are
+ * copied in one go, presentations one by one with their own progress toast (conversion is slow).
+ */
 export async function importMediaFiles(files: File[], onPending: (count: number) => void): Promise<void> {
-  const supported = files.filter((f) => mediaKindFromName(f.name))
   const unsupported = files.filter((f) => !mediaKindFromName(f.name))
   if (unsupported.length === 1) toast.error(cs.media.unsupported(unsupported[0]!.name))
   else if (unsupported.length > 1)
     toast.error(cs.media.unsupportedMany(unsupported.length), {
       description: unsupported.map((f) => f.name).join(', ')
     })
+  const presentations = files.filter((f) => mediaKindFromName(f.name) === 'presentation')
+  const plain = files.filter((f) => {
+    const kind = mediaKindFromName(f.name)
+    return kind === 'image' || kind === 'video'
+  })
+  await Promise.all([importPlainFiles(plain, onPending), importPresentations(presentations)])
+}
+
+async function importPlainFiles(supported: File[], onPending: (count: number) => void): Promise<void> {
   if (supported.length === 0) return
   onPending(supported.length)
   try {
@@ -27,6 +39,43 @@ export async function importMediaFiles(files: File[], onPending: (count: number)
     toast.error(cs.media.importFailed)
   } finally {
     onPending(0)
+  }
+}
+
+async function importPresentations(files: File[]): Promise<void> {
+  for (const file of files) await importPresentationFile(file)
+}
+
+/** Import one presentation with a progress toast that turns into the result or a clear error. */
+export async function importPresentationFile(file: File): Promise<MediaItem | null> {
+  const t = cs.media.presentation
+  const name = file.name.replace(/\.[^.]+$/, '')
+  const converting = needsConversion(file.name)
+  const toastId = toast.loading(converting ? t.convertingNamed(name) : t.addingNamed(name), {
+    description: converting ? t.convertingHint : undefined
+  })
+  try {
+    const item = await useMedia.getState().importPresentation(file)
+    toast.success(t.ready(item.name), {
+      id: toastId,
+      description: item.pageCount ? t.pages(item.pageCount) : undefined
+    })
+    return item
+  } catch (err) {
+    console.error('Presentation import failed', err)
+    const code = presentationErrorCode(err)
+    const [title, description] =
+      code === 'no-converter'
+        ? [t.noConverter(name), t.noConverterHint]
+        : code === 'timeout'
+          ? [t.timeout(name), t.saveAsPdfHint]
+          : code === 'invalid'
+            ? [t.invalid(file.name), t.invalidHint]
+            : code === 'failed'
+              ? [t.failed(name), t.saveAsPdfHint]
+              : [cs.media.importFailed, undefined]
+    toast.error(title, { id: toastId, description, duration: 20_000 })
+    return null
   }
 }
 
@@ -43,12 +92,14 @@ export async function projectMediaNow(m: MediaItem): Promise<void> {
 }
 
 export function toggleLogo(m: MediaItem): void {
+  if (m.kind === 'presentation') return
   const isLogo = useSettings.getState().settings.logoMediaId === m.id
   void useSettings.getState().update({ logoMediaId: isLogo ? undefined : m.id })
   toast.success(isLogo ? cs.media.logoRemoved : cs.media.logoSet)
 }
 
 export function toggleBackground(m: MediaItem): void {
+  if (m.kind === 'presentation') return
   const live = useLive.getState()
   const previous = live.backgroundOverride
   const active = previous !== null && 'mediaId' in previous && previous.mediaId === m.id

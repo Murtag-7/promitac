@@ -9,6 +9,7 @@ import { createContext } from './context'
 import { registerCoreIpc } from './ipc'
 import { registerBackupIpc } from './ipcBackup'
 import { registerMediaBibleIpc } from './ipcMediaBible'
+import { registerPresentationIpc } from './media/ipcPresentation'
 import { registerOutputIpc } from './ipcOutput'
 import { registerSyncIpc } from './ipcSync'
 import { OutputManager } from './outputWindows'
@@ -113,6 +114,7 @@ if (!app.requestSingleInstanceLock()) {
       bibles: ctx.bibles,
       onMediaChanged: () => sync?.notifyLocalChange()
     })
+    registerPresentationIpc({ media: ctx.media, onMediaChanged: () => sync?.notifyLocalChange() })
     registerBackupIpc({
       libraryDir: paths.library,
       settingsFile: paths.settings,

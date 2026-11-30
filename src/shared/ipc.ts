@@ -16,6 +16,7 @@ export const IPC = {
   mediaList: 'media:list',
   mediaImportPaths: 'media:import-paths',
   mediaImportBuffers: 'media:import-buffers',
+  mediaImportPresentation: 'media:import-presentation',
   mediaUpdate: 'media:update',
   mediaRemove: 'media:remove',
   settingsGet: 'settings:get',

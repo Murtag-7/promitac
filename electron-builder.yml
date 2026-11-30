@@ -31,6 +31,8 @@ mac:
     CFBundleDisplayName: Promítač
     NSCameraUsageDescription: Promítač nepoužívá kameru.
     NSMicrophoneUsageDescription: Promítač nepoužívá mikrofon.
+    # Converting presentations drives PowerPoint / Keynote through AppleScript (osascript).
+    NSAppleEventsUsageDescription: Promítač převádí prezentace z PowerPointu a Keynote do PDF.
 dmg:
   title: Promitac ${version}
 win:
