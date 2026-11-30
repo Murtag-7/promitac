@@ -87,3 +87,26 @@ test('the long date in the header changes the plan date', async ({ page }) => {
   await page.getByLabel('Datum', { exact: true }).fill('2030-12-24')
   await expect(page.getByRole('button', { name: /^Změnit datum:/ })).toContainText('24. prosince 2030')
 })
+
+test('the preview shows the whole text of every slide, nothing cut off', async ({ page }) => {
+  await page
+    .getByRole('button', { name: /Nedělní bohoslužba/ })
+    .first()
+    .click()
+  await page
+    .getByTestId('plan-items')
+    .getByRole('button', { name: /^\d+\s*Světlo nad městem/ })
+    .click()
+  const preview = page.getByRole('complementary', { name: 'Náhled slajdů' })
+  await expect(preview).toContainText('Jsi světlo nad městem')
+  const tiles = preview.locator('[data-slide-index]')
+  expect(await tiles.count()).toBeGreaterThan(3)
+  const cut = await tiles.evaluateAll((els) =>
+    els.flatMap((el) =>
+      [el, ...Array.from(el.querySelectorAll('div'))]
+        .filter((d) => d.scrollWidth > d.clientWidth + 1 || d.scrollHeight > d.clientHeight + 1)
+        .map((d) => d.textContent ?? '')
+    )
+  )
+  expect(cut).toEqual([])
+})

@@ -1,86 +1,91 @@
-import MiniSearch, { type SearchOptions } from 'minisearch'
 import type { Song } from '../chordpro/model'
-import { firstLyricLine, songLyricsText } from '../chordpro/text'
+import { songLyricsText } from '../chordpro/text'
 import { fold } from './normalize'
-
-interface SongDocument {
-  id: string
-  title: string
-  firstLine: string
-  lyrics: string
-  artist: string
-  tags: string
-}
 
 export interface SongSearchResult {
   id: string
   score: number
 }
 
-const FIELDS = ['title', 'firstLine', 'lyrics', 'artist', 'tags'] as const
-
-const SEARCH_OPTIONS: SearchOptions = {
-  prefix: true,
-  // Typos are tolerated only in longer words; short words would match far too much.
-  fuzzy: (term) => (term.length > 3 ? 0.2 : false),
-  boost: { title: 3, firstLine: 2 },
-  combineWith: 'AND'
+/**
+ * Search form of a text: no case, no diacritics, punctuation turned into spaces, single spaces,
+ * padded with a space on both sides so a phrase can be required to start at a word boundary.
+ */
+export function searchKey(text: string): string {
+  const words = fold(text)
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+  return words ? ` ${words} ` : ''
 }
 
-function toDocument(song: Song): SongDocument {
+interface IndexedSong {
+  id: string
+  /** Title as typed, for alphabetical order among equally good matches. */
+  title: string
+  titleKey: string
+  lyricsKey: string
+  otherKey: string
+}
+
+function toIndexed(song: Song): IndexedSong {
   return {
     id: song.id,
     title: song.meta.title,
-    firstLine: firstLyricLine(song),
-    lyrics: songLyricsText(song),
-    artist: song.meta.artist ?? '',
-    tags: song.meta.tags.join(' ')
+    titleKey: searchKey(song.meta.title),
+    lyricsKey: searchKey(songLyricsText(song)),
+    otherKey: searchKey([song.meta.artist ?? '', ...song.meta.tags].join(' '))
   }
 }
 
-function createIndex(): MiniSearch<SongDocument> {
-  return new MiniSearch<SongDocument>({
-    idField: 'id',
-    fields: [...FIELDS],
-    processTerm: (term) => fold(term),
-    searchOptions: SEARCH_OPTIONS
-  })
+/**
+ * How well `song` matches the folded query `q` (no padding), 0 = not at all. The phrase must
+ * appear as typed – same words, same order, starting at a word boundary; only the last word may
+ * be unfinished (search while typing). No fuzzy or "similar" matches.
+ */
+function score(song: IndexedSong, q: string): number {
+  const phrase = ` ${q}`
+  if (song.titleKey === ` ${q} `) return 5
+  if (song.titleKey.startsWith(phrase)) return 4
+  if (song.titleKey.includes(phrase)) return 3
+  if (song.lyricsKey.includes(phrase)) return 2
+  if (song.otherKey.includes(phrase)) return 1
+  return 0
 }
 
 /**
- * In-memory full-text index of the song library (title, first line, lyrics, artist, tags).
- * Matching ignores case and diacritics, supports prefixes and small typos.
+ * In-memory index of the song library for the search box: title, lyrics, artist and tags.
+ * Matching ignores case, diacritics and punctuation but otherwise needs the exact phrase.
  */
 export class SongIndex {
-  private index = createIndex()
+  private songs = new Map<string, IndexedSong>()
 
   get size(): number {
-    return this.index.documentCount
+    return this.songs.size
   }
 
   /** Replace the whole index. With duplicate ids the last song wins. */
   setAll(songs: Song[]): void {
-    const unique = new Map<string, SongDocument>()
-    for (const song of songs) unique.set(song.id, toDocument(song))
-    this.index = createIndex()
-    this.index.addAll([...unique.values()])
+    this.songs = new Map(songs.map((s) => [s.id, toIndexed(s)]))
   }
 
   upsert(song: Song): void {
-    if (this.index.has(song.id)) this.index.replace(toDocument(song))
-    else this.index.add(toDocument(song))
+    this.songs.set(song.id, toIndexed(song))
   }
 
   remove(id: string): void {
-    if (this.index.has(id)) this.index.discard(id)
+    this.songs.delete(id)
   }
 
   /** Best matches first; an empty query returns [] (the UI then lists songs alphabetically). */
   search(query: string, limit = 50): SongSearchResult[] {
-    if (!query.trim()) return []
-    return this.index
-      .search(query)
-      .slice(0, Math.max(0, limit))
-      .map((r) => ({ id: String(r.id), score: r.score }))
+    const q = searchKey(query).trim()
+    if (!q) return []
+    const hits: Array<SongSearchResult & { title: string }> = []
+    for (const song of this.songs.values()) {
+      const s = score(song, q)
+      if (s > 0) hits.push({ id: song.id, score: s, title: song.title })
+    }
+    hits.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, 'cs'))
+    return hits.slice(0, Math.max(0, limit)).map(({ id, score: s }) => ({ id, score: s }))
   }
 }

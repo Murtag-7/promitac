@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Music4, Plus, Search, X } from 'lucide-react'
+import { CopyCheck, Music4, Plus, Search, X } from 'lucide-react'
 import { firstLyricLine } from '@core/chordpro/text'
 import { fold } from '@core/search/normalize'
 import { Button } from '@/components/ui/button'
 import { cs } from '@/i18n/cs'
 import { cn } from '@/lib/cn'
 import { songIndex, useLibrary } from '@/store/library'
+import { DuplicatesDialog } from './DuplicatesDialog'
 
 export function SongList({
   selectedId,
@@ -20,6 +21,7 @@ export function SongList({
   const order = useLibrary((s) => s.order)
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState<string | null>(null)
+  const [duplicatesOpen, setDuplicatesOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Cmd/Ctrl+F focuses the search, like everywhere else on the desktop.
@@ -57,6 +59,7 @@ export function SongList({
 
   return (
     <aside className="flex min-h-0 flex-col border-r border-line bg-panel" aria-label={cs.songs.title}>
+      <DuplicatesDialog open={duplicatesOpen} onOpenChange={setDuplicatesOpen} onOpenSong={onSelect} />
       <div className="flex flex-col gap-2.5 border-b border-line p-3">
         <div className="flex items-center justify-between gap-2">
           <h1 className="px-1 text-screen font-[650] tracking-[-0.01em] text-ink">{cs.songs.title}</h1>
@@ -160,8 +163,14 @@ export function SongList({
           </ul>
         )}
       </div>
-      <div className="border-t border-line px-4 py-2 text-meta text-ink-3">
-        {cs.common.songsCount(ids.length)}
+      <div className="flex items-center gap-2 border-t border-line py-1.5 pl-4 pr-2">
+        <span className="flex-1 text-meta text-ink-3">{cs.common.songsCount(ids.length)}</span>
+        {order.length > 1 ? (
+          <Button size="sm" variant="ghost" onClick={() => setDuplicatesOpen(true)}>
+            <CopyCheck aria-hidden />
+            {cs.songs.duplicates.open}
+          </Button>
+        ) : null}
       </div>
     </aside>
   )
