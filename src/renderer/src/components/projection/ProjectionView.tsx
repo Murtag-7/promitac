@@ -142,8 +142,10 @@ function Crossfade({
         return prev.map((l, i) => (i === prev.length - 1 ? { ...l, node: latest.current.children } : l))
       }
       if (duration <= 0) return [{ key: itemKey, node: latest.current.children, visible: true }]
+      // Back to a slide that is still fading out (quick next/previous): replace its old layer –
+      // two layers with one React key would leave stale DOM on the screen.
       return [
-        ...prev.map((l) => ({ ...l, visible: false })),
+        ...prev.filter((l) => l.key !== itemKey).map((l) => ({ ...l, visible: false })),
         { key: itemKey, node: latest.current.children, visible: false }
       ]
     })
